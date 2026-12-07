@@ -132,30 +132,41 @@ function levelPct(level){
 /* ================= speech engine ================= */
 function speak(text, rate){
   return new Promise(res => {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US'; u.rate = rate || 0.9;
-    u.onend = res; u.onerror = res;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    try{
+      if(!('speechSynthesis' in window)){ res(); return; }
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = rate || 0.9;
+      let done = false;
+      const fin = () => { if(!done){ done = true; res(); } };
+      u.onend = fin; u.onerror = fin;
+      setTimeout(fin, Math.min(25000, 2500 + text.length * 120));
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }catch(e){ res(); }
   });
 }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function listen(timeoutMs){
   return new Promise(res => {
     if(!SR){ res(null); return; }
-    const r = new SR(); r.lang = 'en-US'; r.interimResults = true; r.continuous = true;
-    let final = '', live = '';
-    const kill = setTimeout(() => { try{r.stop();}catch(e){} }, timeoutMs || 12000);
-    r.onresult = e => {
-      live = '';
-      for(let i = e.resultIndex; i < e.results.length; i++){
-        if(e.results[i].isFinal) final += e.results[i][0].transcript + ' ';
-        else live += e.results[i][0].transcript;
-      }
-      if(liveCb) liveCb((final + live).trim());
-    };
-    r.onend = () => { clearTimeout(kill); res((final + live).trim()); };
-    r.onerror = () => { clearTimeout(kill); res(final.trim() || null); };
-    try{ r.start(); }catch(e){ res(null); }
+    try{
+      const r = new SR(); r.lang = 'en-US'; r.interimResults = true; r.continuous = true;
+      const cap = timeoutMs || 12000;
+      let final = '', live = '', done = false, kill = null, hard = null;
+      const finish = v => { if(done) return; done = true; clearTimeout(kill); clearTimeout(hard); res(v); };
+      kill = setTimeout(() => { try{r.stop();}catch(e){} setTimeout(() => finish((final + live).trim() || null), 1500); }, cap);
+      hard = setTimeout(() => finish((final + live).trim() || null), cap + 6000);
+      r.onresult = e => {
+        live = '';
+        for(let i = e.resultIndex; i < e.results.length; i++){
+          if(e.results[i].isFinal) final += e.results[i][0].transcript + ' ';
+          else live += e.results[i][0].transcript;
+        }
+        if(liveCb) liveCb((final + live).trim());
+      };
+      r.onend = () => finish((final + live).trim());
+      r.onerror = () => finish(final.trim() || null);
+      r.start();
+    }catch(e){ res(null); }
   });
 }
 let liveCb = null;
