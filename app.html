@@ -130,16 +130,42 @@ function levelPct(level){
   return Math.round(n / total * 100);
 }
 /* ================= speech engine ================= */
+const MALE_RE = /(guy|christopher|eric|roger|steffan|david|mark|alex|daniel|george|james|andrew|brian|ryan|fred|thomas|adam|aaron|male)/i;
+const FEMALE_RE = /(female|samantha|zira|susan|victoria|karen|moira|tessa|fiona|serena|allison|ava|joelle|shelley|shelly|kate|stephanie|catherine|hazel|heera|aria|jenny|michelle|emma|libby|sonia|natasha|martha|sandy|nicky)/i;
+let VOICE = null;
+function pickVoice(){
+  try{
+    const vs = speechSynthesis.getVoices().filter(v => /^en([-_].*)?$/i.test(v.lang));
+    if(!vs.length) return null;
+    const score = v => {
+      let s = 0;
+      if(MALE_RE.test(v.name) && !/female/i.test(v.name)) s += 100;
+      if(FEMALE_RE.test(v.name)) s -= 100;
+      if(/^en[-_]US/i.test(v.lang)) s += 20;
+      if(!v.localService) s += 10;
+      if(/natural|neural|premium|enhanced|network|online/i.test(v.name)) s += 5;
+      return s;
+    };
+    return vs.slice().sort((a, b) => score(b) - score(a))[0];
+  }catch(e){ return null; }
+}
+function getVoice(){ if(!VOICE) VOICE = pickVoice(); return VOICE; }
+if('speechSynthesis' in window){ try{ speechSynthesis.onvoiceschanged = () => { VOICE = pickVoice(); }; getVoice(); }catch(e){} }
 function speak(text, rate){
   return new Promise(res => {
     try{
       if(!('speechSynthesis' in window)){ res(); return; }
+      const r = rate || 0.75;
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-US'; u.rate = rate || 0.9;
+      const v = getVoice();
+      if(v){ u.voice = v; u.lang = v.lang; } else { u.lang = 'en-US'; }
+      u.rate = r;
+      u.pitch = (v && MALE_RE.test(v.name) && !/female/i.test(v.name)) ? 1 : 0.85;
+      u.volume = 1;
       let done = false;
       const fin = () => { if(!done){ done = true; res(); } };
       u.onend = fin; u.onerror = fin;
-      setTimeout(fin, Math.min(25000, 2500 + text.length * 120));
+      setTimeout(fin, Math.min(40000, 2500 + text.length * 130 / Math.max(r, 0.5)));
       speechSynthesis.cancel(); speechSynthesis.speak(u);
     }catch(e){ res(); }
   });
@@ -279,7 +305,7 @@ async function repeatDo(level, i){
       <div class="row" id="nextRow" style="display:none"><button class="btn btn-gold" id="bNext">اللي بعدها ←</button></div>
     </div>`;
   document.getElementById('bPlay').onclick = () => speak(s);
-  document.getElementById('bSlow').onclick = () => speak(s, 0.6);
+  document.getElementById('bSlow').onclick = () => speak(s, 0.5);
   document.getElementById('bMic').onclick = async e => {
     const btn = e.currentTarget; btn.classList.add('mic-live');
     const res = document.getElementById('res'); res.innerHTML = '<span class="mid">Listening… اتكلم دلوقتي</span>';
@@ -325,7 +351,7 @@ async function vReadDo(level, i){
     </div>
     <div class="passage">${wordsHtml}</div>
     <div class="result" id="res"></div>`;
-  document.getElementById('bModel').onclick = () => speak(p.text, 0.85);
+  document.getElementById('bModel').onclick = () => speak(p.text, 0.7);
   document.getElementById('bRead').onclick = async e => {
     const btn = e.currentTarget; btn.classList.add('mic-live'); btn.disabled = true;
     const res = document.getElementById('res');
@@ -501,7 +527,7 @@ async function vConvDo(level, i){
       <button class="btn btn-gold" id="bShadow">ردّد النموذج</button></div>
       <div class="result" id="res"></div>
       <div class="row"><button class="btn btn-dim" onclick="go('conv','${level}')">كل المواضيع</button></div>`;
-    document.getElementById('bModel').onclick = () => speak(t.model, 0.85);
+    document.getElementById('bModel').onclick = () => speak(t.model, 0.7);
     document.getElementById('bShadow').onclick = async e => {
       const btn = e.currentTarget; btn.classList.add('mic-live');
       document.getElementById('res').innerHTML = '<span class="mid">Listening… ردّد النموذج</span>';
@@ -587,7 +613,7 @@ function vChallenge(){
         <div class="row"><button class="btn btn-blue" id="p">اسمع</button><button class="btn btn-gold" id="m">اتكلم</button></div>
         <div class="result" id="r"></div></div>`;
       await new Promise(doneTask => {
-        document.getElementById('p').onclick = () => speak(data.slice(0, 260), 0.85);
+        document.getElementById('p').onclick = () => speak(data.slice(0, 260), 0.7);
         document.getElementById('m').onclick = async e => {
           const mb = e.currentTarget; mb.classList.add('mic-live');
           const said = await listen(45000); mb.classList.remove('mic-live');
