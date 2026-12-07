@@ -1,0 +1,25 @@
+{
+  "name": "Fast Talk with Mr. Mahmoud Fouad",
+  "short_name": "Fast Talk",
+  "description": "Listen. Repeat. Speak. Free English speaking practice.",
+  "start_url": "./app.html",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#04061A",
+  "theme_color": "#04061A",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
