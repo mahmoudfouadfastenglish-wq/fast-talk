@@ -1,0 +1,10 @@
+const CACHE = 'fasttalk-v1';
+const ASSETS = ['./', './index.html', './app.html', './content.js', './manifest.webmanifest', './assets/icon.svg'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(clients.claim()); });
+self.addEventListener('fetch', e => {
+  e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => {
+    if(e.request.url.startsWith('https://fonts.g')){ const cl = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cl)); }
+    return r;
+  }).catch(() => caches.match('./app.html'))));
+});
