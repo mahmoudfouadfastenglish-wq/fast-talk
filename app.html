@@ -181,25 +181,36 @@ function stopAudio(){
   if(curSrc){ try{ curSrc.onended = null; curSrc.stop(); }catch(e){} curSrc = null; }
   try{ speechSynthesis.cancel(); }catch(e){}
 }
+function unlockAudio(){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+  }catch(e){}
+}
+window.addEventListener('pointerdown', unlockAudio, { capture: true });
+function resumeCtx(){
+  if(!audioCtx) return Promise.resolve(false);
+  if(audioCtx.state === 'running') return Promise.resolve(true);
+  return Promise.race([
+    audioCtx.resume().then(() => audioCtx.state === 'running').catch(() => false),
+    new Promise(r => setTimeout(() => r(false), 1500))
+  ]);
+}
 function playSlice(id){
   return loadAudioIndex().then(ix => {
     if(!ix || !ix.phrases[id]) return false;
     const ent = ix.phrases[id], file = ent[0], start = ent[1], dur = ent[2];
     if(!audioCtx){ try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return false; } }
-    const p = audioCtx.state === 'suspended' ? audioCtx.resume() : Promise.resolve();
-    return p.then(() => {
-      if(audioCtx.state !== 'running') return false;
-      const getBuf = audioBuf.file === file ? Promise.resolve(audioBuf.buf)
-        : (audioLoading[file] = audioLoading[file] || fetch('assets/audio/' + file).then(r => { if(!r.ok) throw 0; return r.arrayBuffer(); }).then(ab => audioCtx.decodeAudioData(ab)).then(b => { audioBuf = { file, buf: b }; return b; }).catch(() => null));
-      return getBuf.then(buf => {
-        if(!buf) return false;
-        stopAudio();
-        return new Promise(res => {
-          const src = audioCtx.createBufferSource();
-          src.buffer = buf; src.connect(audioCtx.destination); curSrc = src;
-          src.onended = () => { if(curSrc === src) curSrc = null; res(true); };
-          try{ src.start(0, start, dur); }catch(e){ res(false); }
-        });
+    const getBuf = audioBuf.file === file ? Promise.resolve(audioBuf.buf)
+      : (audioLoading[file] = audioLoading[file] || fetch('assets/audio/' + file).then(r => { if(!r.ok) throw 0; return r.arrayBuffer(); }).then(ab => audioCtx.decodeAudioData(ab)).then(b => { audioBuf = { file, buf: b }; return b; }).catch(() => null));
+    return Promise.all([getBuf, resumeCtx()]).then(([buf, running]) => {
+      if(!buf || !running) return false;
+      stopAudio();
+      return new Promise(res => {
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf; src.connect(audioCtx.destination); curSrc = src;
+        src.onended = () => { if(curSrc === src) curSrc = null; res(true); };
+        try{ src.start(0, start, dur); }catch(e){ res(false); }
       });
     });
   }).catch(() => false);
