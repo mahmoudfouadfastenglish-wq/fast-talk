@@ -555,8 +555,8 @@ function vChallenge(){
       await new Promise(doneTask => {
         document.getElementById('p').onclick = () => speak(s);
         document.getElementById('m').onclick = async e => {
-          e.currentTarget.classList.add('mic-live');
-          const said = await listen(9000); e.currentTarget.classList.remove('mic-live');
+          const mb = e.currentTarget; mb.classList.add('mic-live');
+          const said = await listen(9000); mb.classList.remove('mic-live');
           const sc = scoreWords(s, said || '');
           document.getElementById('r').innerHTML = verdict(sc.pct) + ` (${sc.pct}%)`;
           if(sc.pct >= 50) doneTask(); else setTimeout(doneTask, 2000);
@@ -572,8 +572,8 @@ function vChallenge(){
       await new Promise(doneTask => {
         document.getElementById('p').onclick = () => speak(w.en + '. ' + w.ex);
         document.getElementById('m').onclick = async e => {
-          e.currentTarget.classList.add('mic-live');
-          const said = await listen(7000); e.currentTarget.classList.remove('mic-live');
+          const mb = e.currentTarget; mb.classList.add('mic-live');
+          const said = await listen(7000); mb.classList.remove('mic-live');
           const sc = scoreWords(w.en, said || '');
           document.getElementById('r').innerHTML = sc.pct >= 50 ? '<span class="ok">صح!</span>' : `<span class="mid">سمعت: "${said}" — تمام، كمّل.</span>`;
           setTimeout(doneTask, 1200);
@@ -589,8 +589,8 @@ function vChallenge(){
       await new Promise(doneTask => {
         document.getElementById('p').onclick = () => speak(data.slice(0, 260), 0.85);
         document.getElementById('m').onclick = async e => {
-          e.currentTarget.classList.add('mic-live');
-          const said = await listen(45000); e.currentTarget.classList.remove('mic-live');
+          const mb = e.currentTarget; mb.classList.add('mic-live');
+          const said = await listen(45000); mb.classList.remove('mic-live');
           document.getElementById('r').innerHTML = said ? '<span class="ok">تمام! سمعناك.</span>' : '<span class="mid">ما سمعتش — ماشي، كمّل.</span>';
           setTimeout(doneTask, 1200);
         };
