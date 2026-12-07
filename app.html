@@ -661,7 +661,7 @@ async function makeCert(level){
   window.scrollTo(0, document.body.scrollHeight);
 }
 /* ================= init ================= */
-go('home');
+const _h = location.hash.slice(1); if (CONTENT[_h]) { go('modules', _h); } else { go('home'); }
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(() => {}); }
 </script>
 </body>
