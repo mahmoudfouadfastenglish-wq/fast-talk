@@ -170,6 +170,56 @@ function speak(text, rate){
     }catch(e){ res(); }
   });
 }
+
+/* ================= pre-generated voice audio ================= */
+let AUDIO_IX = null, audioCtx = null, audioBuf = { file: null, buf: null }, audioLoading = {}, curSrc = null;
+function loadAudioIndex(){
+  if(AUDIO_IX) return Promise.resolve(AUDIO_IX);
+  return fetch('assets/audio/index.json').then(r => r.ok ? r.json() : null).then(j => { AUDIO_IX = j; return j; }).catch(() => null);
+}
+function stopAudio(){
+  if(curSrc){ try{ curSrc.onended = null; curSrc.stop(); }catch(e){} curSrc = null; }
+  try{ speechSynthesis.cancel(); }catch(e){}
+}
+function playSlice(id){
+  return loadAudioIndex().then(ix => {
+    if(!ix || !ix.phrases[id]) return false;
+    const ent = ix.phrases[id], file = ent[0], start = ent[1], dur = ent[2];
+    if(!audioCtx){ try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return false; } }
+    const p = audioCtx.state === 'suspended' ? audioCtx.resume() : Promise.resolve();
+    return p.then(() => {
+      if(audioCtx.state !== 'running') return false;
+      const getBuf = audioBuf.file === file ? Promise.resolve(audioBuf.buf)
+        : (audioLoading[file] = audioLoading[file] || fetch('assets/audio/' + file).then(r => { if(!r.ok) throw 0; return r.arrayBuffer(); }).then(ab => audioCtx.decodeAudioData(ab)).then(b => { audioBuf = { file, buf: b }; return b; }).catch(() => null));
+      return getBuf.then(buf => {
+        if(!buf) return false;
+        stopAudio();
+        return new Promise(res => {
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf; src.connect(audioCtx.destination); curSrc = src;
+          src.onended = () => { if(curSrc === src) curSrc = null; res(true); };
+          try{ src.start(0, start, dur); }catch(e){ res(false); }
+        });
+      });
+    });
+  }).catch(() => false);
+}
+function say(id, text, rate){
+  stopAudio();
+  if(id) return playSlice(id).then(ok => ok ? undefined : speak(text, rate));
+  return speak(text, rate);
+}
+function saySeq(ids, text, rate){
+  stopAudio();
+  return loadAudioIndex().then(ix => {
+    if(ix && ids.every(id => ix.phrases[id])){
+      let chain = Promise.resolve(true);
+      ids.forEach(id => { chain = chain.then(ok => ok ? playSlice(id) : false); });
+      return chain.then(() => undefined);
+    }
+    return speak(text, rate);
+  });
+}
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function listen(timeoutMs){
   return new Promise(res => {
@@ -212,7 +262,7 @@ function verdict(pct){
 /* ================= view helpers ================= */
 const V = document.getElementById('view');
 function go(view, a, b){
-  speechSynthesis.cancel();
+  stopAudio();
   ({home: vHome, modules: vModules, repeat: vRepeat, read: vReadList, readDo: vReadDo,
     words: vWords, conv: vConvList, convDo: vConvDo, challenge: vChallenge, cert: vCert}[view] || vHome)(a, b);
   window.scrollTo(0,0);
@@ -304,8 +354,8 @@ async function repeatDo(level, i){
       <div class="result" id="res"></div>
       <div class="row" id="nextRow" style="display:none"><button class="btn btn-gold" id="bNext">اللي بعدها ←</button></div>
     </div>`;
-  document.getElementById('bPlay').onclick = () => speak(s);
-  document.getElementById('bSlow').onclick = () => speak(s, 0.5);
+  document.getElementById('bPlay').onclick = () => say(level + '.repeat.' + i, s);
+  document.getElementById('bSlow').onclick = () => say(level + '.repeat.' + i + '.slow', s, 0.5);
   document.getElementById('bMic').onclick = async e => {
     const btn = e.currentTarget; btn.classList.add('mic-live');
     const res = document.getElementById('res'); res.innerHTML = '<span class="mid">Listening… اتكلم دلوقتي</span>';
@@ -324,7 +374,7 @@ async function repeatDo(level, i){
       };
     }
   };
-  speak(s);
+  say(level + '.repeat.' + i, s);
 }
 /* ================= module: read aloud ================= */
 function vReadList(level){
@@ -351,7 +401,7 @@ async function vReadDo(level, i){
     </div>
     <div class="passage">${wordsHtml}</div>
     <div class="result" id="res"></div>`;
-  document.getElementById('bModel').onclick = () => speak(p.text, 0.7);
+  document.getElementById('bModel').onclick = () => say(level + '.read.' + i, p.text, 0.7);
   document.getElementById('bRead').onclick = async e => {
     const btn = e.currentTarget; btn.classList.add('mic-live'); btn.disabled = true;
     const res = document.getElementById('res');
@@ -412,7 +462,7 @@ function wordsFlash(level, i){
       </div>
       <p class="sub" style="margin-top:10px">${i + 1} / ${CONTENT[level].words.length}</p>
     </div>`;
-  document.getElementById('bHear').onclick = () => speak(w.en + '. ' + w.ex);
+  document.getElementById('bHear').onclick = () => saySeq([level + '.words.' + i, level + '.words.' + i + '.ex'], w.en + '. ' + w.ex);
   document.getElementById('bSay').onclick = async e => {
     const btn = e.currentTarget; btn.classList.add('mic-live');
     const res = document.getElementById('res'); res.innerHTML = '<span class="mid">Listening… قول الكلمة</span>';
@@ -426,7 +476,7 @@ function wordsFlash(level, i){
   };
   const bp = document.getElementById('bPrev');
   if(bp) bp.onclick = () => wordsFlash(level, i - 1);
-  speak(w.en);
+  say(level + '.words.' + i, w.en);
 }
 function wordsQuiz(level){
   const words = CONTENT[level].words.slice();
@@ -456,7 +506,7 @@ function wordsQuiz(level){
         <div class="q" style="direction:ltr;text-align:center;font-size:28px">${w.en}</div>
         <div class="opts">${opts.map(o => `<button class="opt" data-en="${o.en}">${o.ar}</button>`).join('')}</div>
       </div>`;
-    speak(w.en);
+    say(level + '.words.' + order[qi], w.en);
     V.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       V.querySelectorAll('.opt').forEach(x => x.disabled = true);
       if(b.dataset.en === w.en){ b.classList.add('right'); score++; }
@@ -495,9 +545,9 @@ async function vConvDo(level, i){
         <div class="row"><button class="btn btn-blue" id="bHearQ">اسمع السؤال</button>
         <button class="btn btn-gold" id="bAns">جاوب بصوتك</button></div>
         <div class="result" id="res"></div>`;
-      await speak(t.questions[q]);
+      await say(level + '.conv.' + i + '.q' + q, t.questions[q]);
       const said = await new Promise(doneQ => {
-        document.getElementById('bHearQ').onclick = () => speak(t.questions[q]);
+        document.getElementById('bHearQ').onclick = () => say(level + '.conv.' + i + '.q' + q, t.questions[q]);
         document.getElementById('bAns').onclick = async e => {
           const btn = e.currentTarget; btn.classList.add('mic-live');
           document.getElementById('res').innerHTML = '<span class="mid">Listening… جاوب براحتك، واضغط «تم» لما تخلص</span>';
@@ -527,7 +577,7 @@ async function vConvDo(level, i){
       <button class="btn btn-gold" id="bShadow">ردّد النموذج</button></div>
       <div class="result" id="res"></div>
       <div class="row"><button class="btn btn-dim" onclick="go('conv','${level}')">كل المواضيع</button></div>`;
-    document.getElementById('bModel').onclick = () => speak(t.model, 0.7);
+    document.getElementById('bModel').onclick = () => say(level + '.conv.' + i + '.model', t.model, 0.7);
     document.getElementById('bShadow').onclick = async e => {
       const btn = e.currentTarget; btn.classList.add('mic-live');
       document.getElementById('res').innerHTML = '<span class="mid">Listening… ردّد النموذج</span>';
@@ -577,9 +627,9 @@ function vChallenge(){
       document.getElementById('chRes').innerHTML = `<div class="panel"><div class="sent-big">${s}</div>
         <div class="row"><button class="btn btn-blue" id="p">اسمع</button><button class="btn btn-gold" id="m">ردّد</button></div>
         <div class="result" id="r"></div></div>`;
-      await speak(s);
+      await say(t.level + '.repeat.' + t.i, s);
       await new Promise(doneTask => {
-        document.getElementById('p').onclick = () => speak(s);
+        document.getElementById('p').onclick = () => say(t.level + '.repeat.' + t.i, s);
         document.getElementById('m').onclick = async e => {
           const mb = e.currentTarget; mb.classList.add('mic-live');
           const said = await listen(9000); mb.classList.remove('mic-live');
@@ -594,9 +644,9 @@ function vChallenge(){
         <div class="sent-big">${w.en}</div><p class="sub">${w.ar} — اسمعها وقولها</p>
         <div class="row"><button class="btn btn-blue" id="p">اسمع</button><button class="btn btn-gold" id="m">قولها</button></div>
         <div class="result" id="r"></div></div>`;
-      await speak(w.en);
+      await say(t.level + '.words.' + t.i, w.en);
       await new Promise(doneTask => {
-        document.getElementById('p').onclick = () => speak(w.en + '. ' + w.ex);
+        document.getElementById('p').onclick = () => saySeq([t.level + '.words.' + t.i, t.level + '.words.' + t.i + '.ex'], w.en + '. ' + w.ex);
         document.getElementById('m').onclick = async e => {
           const mb = e.currentTarget; mb.classList.add('mic-live');
           const said = await listen(7000); mb.classList.remove('mic-live');
@@ -609,11 +659,11 @@ function vChallenge(){
       const data = t.kind === 'read' ? CONTENT[t.level].read[t.i].text : CONTENT[t.level].conv[t.i].questions[0] + ' ' + CONTENT[t.level].conv[t.i].model;
       const label = t.kind === 'read' ? 'اقرأ النص ده بصوت عالي:' : 'جاوب على السؤال ده بجملتين بصوتك:';
       document.getElementById('chRes').innerHTML = `<div class="panel"><p class="sub">${label}</p>
-        <div class="passage" style="font-size:17px;max-height:130px;overflow:auto">${data.slice(0, 260)}</div>
+        <div class="passage" style="font-size:17px;max-height:130px;overflow:auto">${data}</div>
         <div class="row"><button class="btn btn-blue" id="p">اسمع</button><button class="btn btn-gold" id="m">اتكلم</button></div>
         <div class="result" id="r"></div></div>`;
       await new Promise(doneTask => {
-        document.getElementById('p').onclick = () => speak(data.slice(0, 260), 0.7);
+        document.getElementById('p').onclick = () => saySeq(t.kind === 'read' ? [t.level + '.read.' + t.i] : [t.level + '.conv.' + t.i + '.q0', t.level + '.conv.' + t.i + '.model'], data, 0.7);
         document.getElementById('m').onclick = async e => {
           const mb = e.currentTarget; mb.classList.add('mic-live');
           const said = await listen(45000); mb.classList.remove('mic-live');
