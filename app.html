@@ -109,7 +109,11 @@ canvas.cert{width:100%;border-radius:16px;margin-top:16px;border:1px solid var(-
 const LS = 'fasttalk_v1';
 let S = JSON.parse(localStorage.getItem(LS) || '{}');
 S.done = S.done || {}; S.stars = S.stars || 0; S.streak = S.streak || 0; S.lastDay = S.lastDay || null;
-S.name = S.name || ''; S.challengeDay = S.challengeDay || null;
+S.name = S.name || ''; S.challengeDay = S.challengeDay || null; S.mistakes = S.mistakes || {};
+function mistakes(level){ S.mistakes[level] = S.mistakes[level] || {}; const m = S.mistakes[level]; m.repeat = m.repeat || []; m.read = m.read || []; m.words = m.words || []; return m; }
+function addMistake(level, mod, key){ const m = mistakes(level); if(!m[mod].includes(key)){ m[mod].push(key); save(); } }
+function clearMistake(level, mod, key){ const m = S.mistakes[level]; if(!m || !m[mod]) return; const ix = m[mod].indexOf(key); if(ix !== -1){ m[mod].splice(ix, 1); save(); } }
+function mistakeCount(level){ const m = S.mistakes[level]; if(!m) return 0; return (m.repeat || []).length + (m.read || []).length + (m.words || []).length; }
 function save(){ localStorage.setItem(LS, JSON.stringify(S)); }
 function done(level, mod){ S.done[level] = S.done[level] || {}; S.done[level][mod] = S.done[level][mod] || []; return S.done[level][mod]; }
 function markDone(level, mod, i){ const d = done(level, mod); if(!d.includes(i)){ d.push(i); S.stars++; touchDay(); save(); } }
@@ -196,7 +200,7 @@ function resumeCtx(){
     new Promise(r => setTimeout(() => r(false), 1500))
   ]);
 }
-function playSlice(id){
+function playSlice(id, rate){
   return loadAudioIndex().then(ix => {
     if(!ix || !ix.phrases[id]) return false;
     const ent = ix.phrases[id], file = ent[0], start = ent[1], dur = ent[2];
@@ -208,7 +212,7 @@ function playSlice(id){
       stopAudio();
       return new Promise(res => {
         const src = audioCtx.createBufferSource();
-        src.buffer = buf; src.connect(audioCtx.destination); curSrc = src;
+        src.buffer = buf; if(rate && rate > 0 && rate !== 1) src.playbackRate.value = rate; src.connect(audioCtx.destination); curSrc = src;
         src.onended = () => { if(curSrc === src) curSrc = null; res(true); };
         try{ src.start(0, start, dur); }catch(e){ res(false); }
       });
@@ -219,6 +223,13 @@ function say(id, text, rate){
   stopAudio();
   if(id) return playSlice(id).then(ok => ok ? undefined : speak(text, rate));
   return speak(text, rate);
+}
+function saySlow(id, text){
+  stopAudio();
+  return playSlice(id + '.slow').then(ok => {
+    if(ok) return undefined;
+    return playSlice(id, 0.6).then(ok2 => ok2 ? undefined : speak(text, 0.5));
+  });
 }
 function saySeq(ids, text, rate){
   stopAudio();
@@ -285,7 +296,7 @@ const V = document.getElementById('view');
 function go(view, a, b){
   stopAudio();
   ({home: vHome, modules: vModules, repeat: vRepeat, read: vReadList, readDo: vReadDo,
-    words: vWords, conv: vConvList, convDo: vConvDo, challenge: vChallenge, cert: vCert}[view] || vHome)(a, b);
+    words: vWords, conv: vConvList, convDo: vConvDo, challenge: vChallenge, cert: vCert, review: vReview}[view] || vHome)(a, b);
   window.scrollTo(0,0);
 }
 function streakChip(){ document.getElementById('streakChip').textContent = '★ ' + S.stars + ' · ' + S.streak + ' يوم'; }
@@ -312,6 +323,14 @@ function vHome(){
       <div class="prog"><i style="width:${p}%"></i></div><div class="pct">${p}% مكتمل</div>
     </div>`;
   }).join('');
+  let totSteps = 0, doneSteps = 0, wordsLearned = 0;
+  Object.keys(CONTENT).forEach(k => {
+    const c = CONTENT[k], d = S.done[k] || {};
+    totSteps += c.repeat.length + c.read.length + c.conv.length + 1;
+    doneSteps += (d.repeat || []).length + (d.read || []).length + (d.conv || []).length + ((d.wordsBest || 0) >= Math.ceil(c.words.length * 0.7) ? 1 : 0);
+    wordsLearned += Math.min(d.wordsBest || 0, c.words.length);
+  });
+  const overallPct = totSteps ? Math.round(doneSteps / totSteps * 100) : 0;
   const today = new Date().toDateString();
   const chDone = S.challengeDay === today;
   V.innerHTML = `
@@ -326,6 +345,11 @@ function vHome(){
     <h1 style="margin-top:26px">اختار مستواك</h1>
     <p class="sub">كمّل كل مستوى عشان تاخد شهادته باسمك.</p>
     <div class="grid c4">${levels}</div>
+    <div class="panel" style="margin-top:22px">
+      <b style="color:#fff;font-size:18px">تقدمك الإجمالي</b>
+      <div class="prog" style="margin:14px 0 8px"><i style="width:${overallPct}%"></i></div>
+      <p class="sub" style="margin:0">${overallPct}% من كل المستويات · ${doneSteps} خطوة خلّصتها · ${wordsLearned} كلمة اتعلمتها</p>
+    </div>
     <div class="panel" style="text-align:center">
       <b style="color:#fff;font-size:18px">شهاداتك</b>
       <p class="sub">خلّص 70% أو أكتر من أي مستوى واطبع شهادتك.</p>
@@ -345,10 +369,15 @@ function vModules(level){
   ].map(m => `<div class="card" onclick="go('${m[0]}','${level}')">
       <div class="lv blue">${icons[m[0]]}</div><h3>${m[1]}</h3><span class="en">${m[2]}</span>
       <p>${m[3]}</p><div class="pct">${m[4]}</div></div>`).join('');
+  const mc = mistakeCount(level);
   V.innerHTML = `${backBtn('home')}
     <h1>${c.name} <span class="en" style="color:var(--gold);font-size:14px">${c.en}</span></h1>
     <p class="sub">اختار طريقة التدريب.</p>
-    <div class="grid c2">${mods}</div>`;
+    <div class="grid c2">${mods}</div>
+    ${mc ? `<div class="banner" style="margin-top:18px" onclick="go('review','${level}')">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 1 21h22L12 2zm0 6 7.5 13h-15L12 8zm-1 4v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg>
+      <div><div class="big">راجع أخطاءك — ${mc}</div><small>تمرين قصير على اللي غلطت فيه بيثبّت المعلومة</small></div>
+    </div>` : ''}`;
 }
 /* ================= module: listen & repeat ================= */
 function vRepeat(level){
@@ -377,7 +406,7 @@ async function repeatDo(level, i){
       <div class="row" id="nextRow" style="display:none"><button class="btn btn-gold" id="bNext">اللي بعدها ←</button></div>
     </div>`;
   document.getElementById('bPlay').onclick = () => say(level + '.repeat.' + i, s);
-  document.getElementById('bSlow').onclick = () => say(level + '.repeat.' + i + '.slow', s, 0.5);
+  document.getElementById('bSlow').onclick = () => saySlow(level + '.repeat.' + i, s);
   document.getElementById('bMic').onclick = async e => {
     const btn = e.currentTarget; btn.classList.add('mic-live');
     const res = document.getElementById('res'); res.innerHTML = '<span class="mid">Listening… اتكلم دلوقتي</span>';
@@ -388,13 +417,13 @@ async function repeatDo(level, i){
     res.innerHTML = verdict(sc.pct) + ` <b>(${sc.pct}%)</b><br><span style="font-size:14px;color:var(--soft)">You said: "${said}"</span><br>` +
       sc.tw.map((w, j) => `<span class="word-chip ${sc.hits[j] ? 'ok' : 'no'}">${w}</span>`).join('');
     if(sc.pct >= 60){
-      markDone(level, 'repeat', i); streakChip();
+      markDone(level, 'repeat', i); clearMistake(level, 'repeat', i); streakChip();
       const nr = document.getElementById('nextRow'); nr.style.display = 'flex';
       document.getElementById('bNext').onclick = () => {
         const n = i + 1;
         if(n < CONTENT[level].repeat.length) repeatDo(level, n); else go('repeat', level);
       };
-    }
+    } else { addMistake(level, 'repeat', i); }
   };
   say(level + '.repeat.' + i, s);
 }
@@ -451,7 +480,7 @@ async function vReadDo(level, i){
     });
     const pct = Math.round(okCount / twords.length * 100);
     res.innerHTML = verdict(pct) + ` <b>(${pct}% من الكلمات صح)</b>`;
-    if(pct >= 60){ markDone(level, 'read', i); streakChip(); }
+    if(pct >= 60){ markDone(level, 'read', i); clearMistake(level, 'read', i); streakChip(); } else { addMistake(level, 'read', i); }
   };
 }
 /* ================= module: words by heart ================= */
@@ -531,8 +560,8 @@ function wordsQuiz(level){
     say(level + '.words.' + order[qi], w.en);
     V.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       V.querySelectorAll('.opt').forEach(x => x.disabled = true);
-      if(b.dataset.en === w.en){ b.classList.add('right'); score++; }
-      else { b.classList.add('wrong'); V.querySelector(`[data-en="${w.en}"]`).classList.add('right'); }
+      if(b.dataset.en === w.en){ b.classList.add('right'); score++; clearMistake(level, 'words', order[qi]); }
+      else { b.classList.add('wrong'); V.querySelector(`[data-en="${w.en}"]`).classList.add('right'); addMistake(level, 'words', order[qi]); }
       setTimeout(() => { qi++; ask(); }, 900);
     });
   }
@@ -610,6 +639,21 @@ async function vConvDo(level, i){
         : '<span class="bad">ما سمعتش — جرّب تاني.</span>';
     };
   };
+}
+
+/* ================= mistakes review ================= */
+function vReview(level){
+  streakChip();
+  const c = CONTENT[level], m = mistakes(level);
+  const rows = [];
+  m.repeat.forEach(i => rows.push(`<div class="step" onclick="repeatDo('${level}',${i})"><span class="num">!</span><b>${c.repeat[i]}</b><span class="st">جرّب تاني</span></div>`));
+  m.read.forEach(i => rows.push(`<div class="step" onclick="go('readDo','${level}',${i})"><span class="num">!</span><b style="direction:rtl;text-align:right">${c.read[i].title}</b><span class="st">اقرأ تاني</span></div>`));
+  m.words.forEach(i => rows.push(`<div class="step" onclick="wordsFlash('${level}',${i})"><span class="num">!</span><b>${c.words[i].en} — ${c.words[i].ar}</b><span class="st">راجعها</span></div>`));
+  const n = rows.length;
+  V.innerHTML = `${backBtn('modules', level)}
+    <h1>راجع أخطاءك</h1>
+    <p class="sub">${n ? 'دي الحاجات اللي غلطت فيها قبل كده. جرّبها تاني ولما تنجح هتتشال لوحدها. متبقّي: ' + n : 'مفيش أخطاء متبقية — برافو!'}</p>
+    <div class="step-list">${rows.join('')}</div>`;
 }
 /* ================= daily challenge ================= */
 function vChallenge(){
