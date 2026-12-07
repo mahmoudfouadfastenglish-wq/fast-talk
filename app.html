@@ -231,6 +231,16 @@ function saySeq(ids, text, rate){
     return speak(text, rate);
   });
 }
+
+function prefetchAudio(level){
+  loadAudioIndex().then(ix => {
+    if(!ix) return;
+    const file = level + '.mp3';
+    if(audioBuf.file === file || audioLoading[file]) return;
+    try{ if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return; }
+    audioLoading[file] = fetch('assets/audio/' + file).then(r => { if(!r.ok) throw 0; return r.arrayBuffer(); }).then(ab => audioCtx.decodeAudioData(ab)).then(b => { audioBuf = { file, buf: b }; return b; }).catch(() => { delete audioLoading[file]; return null; });
+  });
+}
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function listen(timeoutMs){
   return new Promise(res => {
@@ -324,6 +334,7 @@ function vHome(){
 }
 function vModules(level){
   streakChip();
+  prefetchAudio(level);
   const c = CONTENT[level];
   const d = S.done[level] || {};
   const mods = [
