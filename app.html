@@ -93,6 +93,22 @@ input.txt:focus{outline:2px solid var(--gold)}
 .q{color:#fff;font-weight:800;font-size:19px;margin-top:8px}
 canvas.cert{width:100%;border-radius:16px;margin-top:16px;border:1px solid var(--gold)}
 .foot{text-align:center;color:var(--soft);font-size:13px;font-weight:600;margin-top:36px}
+.turn{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
+.turn .who{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:900;font-size:13px}
+.turn.a .who{background:linear-gradient(135deg,var(--cobalt),var(--cobalt2));color:#fff}
+.turn.b .who{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy)}
+.turn .say{flex:1;background:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.turn.me .say{border-color:var(--gold)}
+.turn .say b{display:block;color:#fff;direction:ltr;text-align:left;font-size:16.5px;font-weight:800}
+.turn .say span{color:var(--soft);font-size:13.5px;font-weight:600}
+.sit-item{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:10px;cursor:pointer;transition:.2s}
+.sit-item:hover{border-color:var(--gold)}
+.sit-item b{direction:ltr;text-align:left;color:#fff;font-size:16.5px;font-weight:800}
+.sit-item span{color:var(--gold);font-weight:700;font-size:14px;white-space:nowrap}
+.timer{font-size:46px;font-weight:900;color:var(--gold);text-align:center;direction:ltr;font-variant-numeric:tabular-nums;line-height:1.2}
+.badge{display:inline-block;background:rgba(255,210,31,.14);color:var(--gold);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+.qline{background:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:10px;color:#fff;font-weight:700}
+.qline i{color:var(--gold);font-style:normal;font-weight:900;margin-left:8px}
 @media(max-width:640px){.grid.c2,.grid.c4{grid-template-columns:1fr}.sent-big{font-size:21px}.flash .w{font-size:30px}h1{font-size:25px}.passage{font-size:17px}}
 </style>
 </head>
@@ -104,6 +120,7 @@ canvas.cert{width:100%;border-radius:16px;margin-top:16px;border:1px solid var(-
 <div class="wrap" id="view"></div>
 <div class="foot wrap">Fast Talk · with Mr. Mahmoud Fouad · Where English comes alive</div>
 <script src="content.js"></script>
+<script src="packs.js"></script>
 <script>
 /* ================= state ================= */
 const LS = 'fasttalk_v1';
@@ -295,8 +312,11 @@ function verdict(pct){
 const V = document.getElementById('view');
 function go(view, a, b){
   stopAudio();
+  clearTick();
   ({home: vHome, modules: vModules, repeat: vRepeat, read: vReadList, readDo: vReadDo,
-    words: vWords, conv: vConvList, convDo: vConvDo, challenge: vChallenge, cert: vCert, review: vReview}[view] || vHome)(a, b);
+    words: vWords, conv: vConvList, convDo: vConvDo, challenge: vChallenge, cert: vCert, review: vReview,
+    dict: vDict, dictDo: dictDo, dlg: vDlgList, dlgDo: dlgDo, sit: vSitList, sitDo: sitDo,
+    cue: vCueList, cueDo: cueDo}[view] || vHome)(a, b);
   window.scrollTo(0,0);
 }
 function streakChip(){ document.getElementById('streakChip').textContent = '★ ' + S.stars + ' · ' + S.streak + ' يوم'; }
@@ -305,7 +325,11 @@ const icons = {
   repeat: '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v5a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-5a9 9 0 0 0-9-9z"/></svg>',
   read: '<svg viewBox="0 0 24 24"><path d="M12 5c-4 0-7 2-9 5 2 3 5 5 9 5s7-2 9-5c-2-3-5-5-9-5zm0 8a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>',
   words: '<svg viewBox="0 0 24 24"><path d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z"/></svg>',
-  conv: '<svg viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4V5a2 2 0 0 1 2-2zm4 6h8v2H8V9zm0 4h5v2H8v-2z"/></svg>'
+  conv: '<svg viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4V5a2 2 0 0 1 2-2zm4 6h8v2H8V9zm0 4h5v2H8v-2z"/></svg>',
+  dict: '<svg viewBox="0 0 24 24"><path d="M4 4h16v2H4V4zm0 4h10v2H4V8zm0 4h16v2H4v-2zm0 4h10v2H4v-2zm0 4h7v2H4v-2z"/></svg>',
+  dlg: '<svg viewBox="0 0 24 24"><path d="M3 4h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7l-4 3V4zm15 4h3a2 2 0 0 1 2 2v9l-3-2h-6a2 2 0 0 1-2-2v-1h6a4 4 0 0 0 4-4V8z"/></svg>',
+  sit: '<svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zm-6 8.2V15c0 2.2 2.7 4 6 4s6-1.8 6-4v-4.8l-6 3-6-3z"/></svg>',
+  cue: '<svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 4v2h10V7H7zm0 4v2h10v-2H7zm0 4v2h6v-2H7z"/></svg>'
 };
 const lvlIcons = {
   kids: '<svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 1 5 5c0 1.5-.7 2.8-1.7 3.7L16 21H8l.7-10.3A5 5 0 0 1 12 2z"/></svg>',
@@ -369,11 +393,23 @@ function vModules(level){
   ].map(m => `<div class="card" onclick="go('${m[0]}','${level}')">
       <div class="lv blue">${icons[m[0]]}</div><h3>${m[1]}</h3><span class="en">${m[2]}</span>
       <p>${m[3]}</p><div class="pct">${m[4]}</div></div>`).join('');
+  const PK = PACKS[level] || {};
+  const extra = [];
+  extra.push(['dict', 'إملاء', 'DICTATION', c.repeat.length + ' جملة تسمعها وتكتبها', (done(level, 'dict') || []).length + '/' + c.repeat.length]);
+  if(PK.dlg) extra.push(['dlg', 'حوار مع التطبيق', 'ROLE-PLAY', PK.dlg.length + ' حوارات — إنت اللي بتتكلم', (done(level, 'dlg') || []).length + '/' + PK.dlg.length]);
+  if(PK.sit) extra.push(['sit', 'مواقف الحياة', 'PHRASEBOOK', PK.sit.length + ' مواقف × ' + PK.sit[0].items.length + ' عبارة', (done(level, 'sit') || []).length + '/' + PK.sit.length]);
+  if(PK.cue) extra.push(['cue', 'بطاقات آيلتس', 'PART 2', PK.cue.length + ' بطاقة + إجابة نموذجية', (done(level, 'cue') || []).length + '/' + PK.cue.length]);
+  const extraHtml = `<h1 style="margin-top:30px;font-size:22px">تدريب إضافي</h1>
+    <p class="sub">جديد — تمارين بتخليك تتكلم وتكتب، مش بس تسمع.</p>
+    <div class="grid c2">${extra.map(m => `<div class="card" onclick="go('${m[0]}','${level}')">
+      <div class="lv blue">${icons[m[0]]}</div><h3>${m[1]}</h3><span class="en">${m[2]}</span>
+      <p>${m[3]}</p><div class="pct">${m[4]}</div></div>`).join('')}</div>`;
   const mc = mistakeCount(level);
   V.innerHTML = `${backBtn('home')}
     <h1>${c.name} <span class="en" style="color:var(--gold);font-size:14px">${c.en}</span></h1>
     <p class="sub">اختار طريقة التدريب.</p>
     <div class="grid c2">${mods}</div>
+    ${extraHtml}
     ${mc ? `<div class="banner" style="margin-top:18px" onclick="go('review','${level}')">
       <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 1 21h22L12 2zm0 6 7.5 13h-15L12 8zm-1 4v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg>
       <div><div class="big">راجع أخطاءك — ${mc}</div><small>تمرين قصير على اللي غلطت فيه بيثبّت المعلومة</small></div>
@@ -814,6 +850,260 @@ async function makeCert(level){
   window.scrollTo(0, document.body.scrollHeight);
 }
 /* ================= init ================= */
+/* ================= extra modules: dictation, dialogue, situations, cue cards ================= */
+let TICK = null;
+function clearTick(){ if(TICK){ clearInterval(TICK); TICK = null; } }
+function fmtT(n){ const m = Math.floor(n / 60), s = n % 60; return m + ':' + (s < 10 ? '0' + s : s); }
+
+/* --- dictation: listen and write --- */
+function vDict(level){
+  streakChip();
+  const c = CONTENT[level], d = done(level, 'dict');
+  const items = c.repeat.map((s, i) => `
+    <div class="step ${d.includes(i) ? 'done' : ''}" onclick="dictDo('${level}',${i})">
+      <span class="num">${d.includes(i) ? '✓' : i + 1}</span>
+      <b style="direction:rtl;text-align:right">${d.includes(i) ? s : 'جملة ' + (i + 1) + ' — اسمعها واكتبها'}</b>
+      <span class="st">${d.includes(i) ? 'تم' : 'إملاء'}</span>
+    </div>`).join('');
+  V.innerHTML = `${backBtn('modules', level)}
+    <h1>إملاء</h1>
+    <p class="sub">اسمع الجملة واكتبها بالإنجليزي. التصحيح بيعلّم كل كلمة صح بالأخضر والغلط بالأحمر. ${d.length}/${c.repeat.length}</p>
+    <div class="step-list">${items}</div>`;
+}
+function dictDo(level, i){
+  streakChip();
+  const s = CONTENT[level].repeat[i];
+  V.innerHTML = `${backBtn('dict', level)}
+    <h1>إملاء — جملة ${i + 1}</h1>
+    <p class="sub">اسمع الجملة مرتين أو تلاتة، وبعدين اكتبها. خد بالك من الحروف الكبيرة والمسافات.</p>
+    <div class="panel">
+      <div class="row">
+        <button class="btn btn-blue" id="bPlay">اسمع</button>
+        <button class="btn btn-dim" id="bSlow">اسمع بطيء</button>
+      </div>
+      <input class="txt" id="dictIn" placeholder="اكتب الجملة هنا…" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr">
+      <div class="row"><button class="btn btn-gold" id="bCheck">تأكد</button></div>
+      <div class="result" id="res"></div>
+      <div class="row" id="nextRow" style="display:none"><button class="btn btn-gold" id="bNext">اللي بعدها ←</button></div>
+    </div>`;
+  const inp = document.getElementById('dictIn');
+  const res = document.getElementById('res');
+  document.getElementById('bPlay').onclick = () => say(level + '.repeat.' + i, s);
+  document.getElementById('bSlow').onclick = () => saySlow(level + '.repeat.' + i, s);
+  const check = () => {
+    const typed = inp.value.trim();
+    if(!typed){ res.innerHTML = '<span class="mid">اكتب الجملة الأول.</span>'; return; }
+    const tw = norm(s).split(' ').filter(Boolean);
+    const gw = norm(typed).split(' ').filter(Boolean);
+    let ok = 0;
+    const chips = tw.map((w, j) => { const hit = gw[j] === w; if(hit) ok++; return `<span class="word-chip ${hit ? 'ok' : 'no'}">${w}</span>`; }).join('');
+    const pct = Math.round(ok / tw.length * 100);
+    const msg = pct >= 90 ? '<span class="ok">إملاء ممتاز!</span>' : pct >= 60 ? '<span class="mid">قريب — بص على الكلمات الحمرا.</span>' : '<span class="bad">اسمع تاني واكتبها كلمة كلمة.</span>';
+    res.innerHTML = `${msg} <b>(${pct}%)</b><div style="margin-top:12px">${chips}</div>`;
+    if(pct >= 90){
+      markDone(level, 'dict', i); streakChip();
+      const nr = document.getElementById('nextRow'); nr.style.display = 'flex';
+      document.getElementById('bNext').onclick = () => { const n = i + 1; if(n < CONTENT[level].repeat.length) dictDo(level, n); else go('dict', level); };
+    }
+  };
+  document.getElementById('bCheck').onclick = check;
+  inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); check(); } });
+  inp.focus();
+  say(level + '.repeat.' + i, s);
+}
+
+/* --- role-play dialogue --- */
+function vDlgList(level){
+  streakChip();
+  const d = done(level, 'dlg'), list = (PACKS[level] || {}).dlg || [];
+  const items = list.map((x, i) => `
+    <div class="step ${d.includes(i) ? 'done' : ''}" onclick="dlgDo('${level}',${i},0)">
+      <span class="num">${d.includes(i) ? '✓' : i + 1}</span>
+      <b style="direction:rtl;text-align:right">${x.t} <span style="color:var(--gold);font-size:12px">${x.en}</span></b>
+      <span class="st">${d.includes(i) ? 'تم' : x.turns.length + ' سطور'}</span>
+    </div>`).join('');
+  V.innerHTML = `${backBtn('modules', level)}
+    <h1>حوار مع التطبيق</h1>
+    <p class="sub">التطبيق بيقول دوره، وإنت بتقول دورك بصوتك. ${d.length}/${list.length}</p>
+    <div class="step-list">${items}</div>`;
+}
+function dlgDo(level, i, k){
+  streakChip();
+  const dlg = PACKS[level].dlg[i], turns = dlg.turns;
+  k = k || 0;
+  const over = k >= turns.length;
+  const rows = turns.map((t, j) => {
+    const mine = t[0] === 'B', cur = j === k;
+    const hide = j > k;
+    return `<div class="turn ${t[0] === 'A' ? 'a' : 'b'} ${mine ? 'me' : ''}" style="${hide ? 'opacity:.22' : ''}${cur ? ';box-shadow:0 0 0 2px rgba(255,210,31,.35)' : ''}">
+      <div class="who">${mine ? 'إنت' : 'A'}</div>
+      <div class="say"><b>${hide ? '•••' : t[1]}</b><span>${hide ? '' : t[2]}</span></div></div>`;
+  }).join('');
+  let ctrl;
+  if(over){
+    ctrl = `<div class="result"><span class="ok">خلّصت الحوار!</span></div>
+      <div class="row"><button class="btn btn-gold" onclick="go('dlg','${level}')">حوارات تانية</button></div>`;
+    markDone(level, 'dlg', i);
+  } else if(turns[k][0] === 'A'){
+    ctrl = `<div class="row"><button class="btn btn-blue" id="bPlay">اسمع وكمّل</button></div>`;
+  } else {
+    ctrl = `<div class="row"><button class="btn btn-dim" id="bHear">اسمع دورك</button><button class="btn btn-gold" id="bMic">اتكلم</button></div>
+      <div class="result" id="res"></div>`;
+  }
+  V.innerHTML = `${backBtn('dlg', level)}
+    <h1>${dlg.t}</h1><p class="sub">${dlg.en} · ${k < turns.length ? 'سطر ' + (k + 1) + ' من ' + turns.length : 'خلصت'}</p>
+    <div class="panel">${rows}${ctrl}</div>`;
+  if(over){ streakChip(); return; }
+  if(turns[k][0] === 'A'){
+    document.getElementById('bPlay').onclick = () => { say(level + '.dlg.' + i + '.' + k, turns[k][1]); setTimeout(() => dlgDo(level, i, k + 1), 900); };
+  } else {
+    document.getElementById('bHear').onclick = () => say(level + '.dlg.' + i + '.' + k, turns[k][1]);
+    document.getElementById('bMic').onclick = async e => {
+      const btn = e.currentTarget; btn.classList.add('mic-live');
+      const res = document.getElementById('res');
+      res.innerHTML = '<span class="mid">Listening… اتكلم دلوقتي</span>';
+      const said = await listen(10000);
+      btn.classList.remove('mic-live');
+      if(!said){ res.innerHTML = '<span class="bad">ما سمعتش حاجة — جرّب تاني قريب من المايك.</span>'; return; }
+      const sc = scoreWords(turns[k][1], said);
+      res.innerHTML = verdict(sc.pct) + ` <b>(${sc.pct}%)</b><br><span style="font-size:14px;color:var(--soft)">You said: "${said}"</span><div style="margin-top:10px">` +
+        sc.tw.map((w, j) => `<span class="word-chip ${sc.hits[j] ? 'ok' : 'no'}">${w}</span>`).join('') + `</div>`;
+      if(sc.pct >= 50) setTimeout(() => dlgDo(level, i, k + 1), 1400);
+    };
+  }
+}
+
+/* --- situations phrasebook --- */
+function vSitList(level){
+  streakChip();
+  const d = done(level, 'sit'), list = (PACKS[level] || {}).sit || [];
+  const items = list.map((x, i) => `
+    <div class="step ${d.includes(i) ? 'done' : ''}" onclick="sitDo('${level}',${i})">
+      <span class="num">${d.includes(i) ? '✓' : i + 1}</span>
+      <b style="direction:rtl;text-align:right">${x.t} <span style="color:var(--gold);font-size:12px">${x.en}</span></b>
+      <span class="st">${d.includes(i) ? 'تم' : x.items.length + ' عبارة'}</span>
+    </div>`).join('');
+  V.innerHTML = `${backBtn('modules', level)}
+    <h1>مواقف الحياة</h1>
+    <p class="sub">العبارات اللي هتحتاجها في كل موقف. اضغط على أي عبارة تسمعها، وبعدين اختبر نفسك. ${d.length}/${list.length}</p>
+    <div class="step-list">${items}</div>`;
+}
+function sitDo(level, i){
+  streakChip();
+  const sit = PACKS[level].sit[i];
+  const cards = sit.items.map((it, j) => `
+    <div class="sit-item" onclick="say('${level}.sit.${i}.${j}','${it[0].replace(/'/g, "\\'")}')">
+      <b>${it[0]}</b><span>${it[1]}</span>
+    </div>`).join('');
+  V.innerHTML = `${backBtn('sit', level)}
+    <h1>${sit.t}</h1><p class="sub">${sit.en} · اضغط على العبارة تسمعها بصوت واضح.</p>
+    <div class="panel">${cards}
+      <div class="row" style="margin-top:20px"><button class="btn btn-gold" id="bQuiz">اختبر نفسي</button></div>
+    </div>`;
+  document.getElementById('bQuiz').onclick = () => { SQ = { level, i, k: 0, hits: [] }; sitQ(); };
+}
+let SQ = null;
+function sitQ(){
+  const sit = PACKS[SQ.level].sit[SQ.i], items = sit.items;
+  if(SQ.k >= items.length){
+    const pct = Math.round(SQ.hits.filter(Boolean).length / items.length * 100);
+    const pass = pct >= 70;
+    if(pass) markDone(SQ.level, 'sit', SQ.i);
+    V.innerHTML = `${backBtn('sit', SQ.level)}
+      <h1>${sit.t} — النتيجة</h1>
+      <div class="panel" style="text-align:center">
+        <div class="timer">${pct}%</div>
+        <p class="sub">${pass ? 'ممتاز! الموقف ده بقى جاهز.' : 'تمام — اسمع العبارات مرة كمان وجرب تاني.'}</p>
+        <div class="row"><button class="btn btn-gold" onclick="sitDo('${SQ.level}',${SQ.i})">راجع العبارات</button>
+        <button class="btn btn-dim" onclick="go('sit','${SQ.level}')">مواقف تانية</button></div>
+      </div>`;
+    streakChip(); return;
+  }
+  const it = items[SQ.k];
+  V.innerHTML = `${backBtn('sit', SQ.level)}
+    <h1>${sit.t}</h1><p class="sub">عبارة ${SQ.k + 1} من ${items.length} — قولها بالإنجليزي بصوتك.</p>
+    <div class="panel" style="text-align:center">
+      <div class="sent-big" style="font-size:24px;direction:rtl">${it[1]}</div>
+      <div class="row">
+        <button class="btn btn-blue" id="bHear">اسمع الصح</button>
+        <button class="btn btn-gold" id="bMic">قولها</button>
+        <button class="btn btn-dim" id="bSkip">تخطى</button>
+      </div>
+      <div class="result" id="res"></div>
+    </div>`;
+  document.getElementById('bHear').onclick = () => say(SQ.level + '.sit.' + SQ.i + '.' + SQ.k, it[0]);
+  document.getElementById('bSkip').onclick = () => { SQ.hits.push(false); SQ.k++; sitQ(); };
+  document.getElementById('bMic').onclick = async e => {
+    const btn = e.currentTarget; btn.classList.add('mic-live');
+    const res = document.getElementById('res');
+    res.innerHTML = '<span class="mid">Listening…</span>';
+    const said = await listen(8000);
+    btn.classList.remove('mic-live');
+    const sc = scoreWords(it[0], said || '');
+    SQ.hits.push(sc.pct >= 50);
+    res.innerHTML = `${sc.pct >= 50 ? '<span class="ok">صح!</span>' : '<span class="mid">الصح: ' + it[0] + '</span>'} <b>(${sc.pct}%)</b>`;
+    setTimeout(() => { SQ.k++; sitQ(); }, 1300);
+  };
+}
+
+/* --- IELTS speaking part 2 cue cards --- */
+function vCueList(){
+  streakChip();
+  const d = done('ielts', 'cue'), list = PACKS.ielts.cue;
+  const items = list.map((x, i) => `
+    <div class="step ${d.includes(i) ? 'done' : ''}" onclick="cueDo(${i})">
+      <span class="num">${d.includes(i) ? '✓' : i + 1}</span>
+      <b style="direction:rtl;text-align:right">${x.t}</b>
+      <span class="st">${x.model.split(' ').length} كلمة</span>
+    </div>`).join('');
+  V.innerHTML = `${backBtn('modules', 'ielts')}
+    <h1>بطاقات آيلتس — Part 2</h1>
+    <p class="sub">دقيقة تحضير + دقيقتين كلام، وبعدها إجابة نموذجية وعبارات تاخدها معاك. ${d.length}/${list.length}</p>
+    <div class="step-list">${items}</div>`;
+}
+function cueDo(i){
+  streakChip();
+  const x = PACKS.ielts.cue[i];
+  V.innerHTML = `${backBtn('cue')}
+    <h1 style="font-size:24px;direction:ltr;text-align:left">${x.t}</h1>
+    <p class="sub">${x.ar}</p>
+    <div class="panel">
+      <span class="badge">You should say</span>
+      <div style="margin-top:10px">${x.bullets.map(b => `<div class="qline" style="direction:ltr;text-align:left">• ${b}</div>`).join('')}</div>
+      <div class="timer" id="tClock" style="margin-top:18px">2:00</div>
+      <div class="row">
+        <button class="btn btn-dim" id="bPrep">تحضير دقيقة</button>
+        <button class="btn btn-gold" id="bSpeak">اتكلم دقيقتين</button>
+        <button class="btn btn-dim" id="bStop">وقف</button>
+      </div>
+      <div class="result" id="res"></div>
+    </div>
+    <div class="panel">
+      <b style="color:#fff">عبارات تفيدك</b>
+      <div style="margin-top:10px">${x.phr.map(p => `<div class="qline" style="direction:ltr;text-align:left">${p}</div>`).join('')}</div>
+    </div>
+    <div class="panel">
+      <b style="color:#fff">إجابة نموذجية (${x.model.split(' ').length} كلمة)</b>
+      <p class="sub" style="margin-top:8px;direction:ltr;text-align:left;line-height:1.9">${x.model}</p>
+      <div class="row"><button class="btn btn-blue" id="bModel">اسمع الإجابة</button></div>
+    </div>`;
+  const clock = document.getElementById('tClock');
+  const start = secs => {
+    clearTick();
+    let left = secs;
+    clock.textContent = fmtT(left);
+    TICK = setInterval(() => {
+      left--;
+      clock.textContent = fmtT(Math.max(left, 0));
+      if(left <= 0){ clearTick(); markDone('ielts', 'cue', i); document.getElementById('res').innerHTML = '<span class="ok">خلصت الوقت — تمام!</span>'; streakChip(); }
+    }, 1000);
+  };
+  document.getElementById('bPrep').onclick = () => { start(60); document.getElementById('res').innerHTML = '<span class="mid">حضّر أفكارك — متتكلمش دلوقتي.</span>'; };
+  document.getElementById('bSpeak').onclick = () => { start(120); document.getElementById('res').innerHTML = '<span class="mid">اتكلم بصوت عالي لحد ما الوقت يخلص.</span>'; };
+  document.getElementById('bStop').onclick = () => { clearTick(); clock.textContent = '0:00'; };
+  document.getElementById('bModel').onclick = () => say('ielts.cue.' + i + '.model', x.model, 0.8);
+}
+
 const _h = location.hash.slice(1); if (CONTENT[_h]) { go('modules', _h); } else { go('home'); }
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(() => {}); }
 </script>
