@@ -911,6 +911,13 @@ function home(){
           <p>اكتب اسمك وتطلع شهادة بصورة تنزّلها وتحتفظ بها.</p>
           <span class="soon">باسمك كصورة</span>
         </article>
+        <article class="track open gold" onclick="go('#units')">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 4h7v16H4zm9 0h7v16h-7z"/></svg></div>
+          <div class="en">UNITS</div>
+          <h3>وحدات المنهج</h3>
+          <p>كل وحدة بكلماتها ومحادثة قصيرة تستخدمها.</p>
+          <span class="soon">٨ وحدات جاهزة</span>
+        </article>
       </div>
     </section>
 
@@ -1613,7 +1620,7 @@ function convPick(){
 }
 function renderConv(){
   stopAll(); micUI(false);
-  C = { set:convPick(), i:0, rows:[], running:false };
+  C = { set:convPick(), i:0, rows:[], running:false, mode:'conv' };
   app.innerHTML = `
   <div class="wrap player">
     <div class="pbar">
@@ -1711,7 +1718,7 @@ function convEnd(){
   const mErr = rows.map(r => recFailMsg(r)).filter(Boolean)[0] || '';
   if(mErr) micWarn(mErr);
   p.innerHTML = `
-    <div class="step-kicker">محادثة كاملة · التقرير</div>
+    <div class="step-kicker">${C.mode === 'unit' ? 'وحدات المنهج · التقرير' : 'محادثة كاملة · التقرير'}</div>
     <div class="step-title">${answered ? 'المحادثة خلصت — ده تقريرك' : esc(mErr || 'ماسمعناش إجابات — جرّب تاني والميك قريب')}</div>
     <div class="stats" style="margin-top:18px">
       <div class="stat"><b>${ARD(answered)}/${ARD(rows.length)}</b><span>أسئلة اتجاوبت</span></div>
@@ -1728,8 +1735,10 @@ function convEnd(){
     </div>
     <div class="result" style="margin-top:18px;line-height:1.9">${esc(mErr || convNote(ok, mid, bad, avg))}</div>
     <div class="controls">
-      <button class="btn btn-gold" onclick="convStart()">جرّب نفس المحادثة تاني ${ICON.next}</button>
-      <button class="btn btn-ghost" onclick="convOther()">محادثة تانية</button>
+      <button class="btn btn-gold" onclick="convStart()">جرّب تاني ${ICON.next}</button>
+      ${C.mode === 'unit'
+        ? `<button class="btn btn-ghost" onclick="unitNext()">الوحدة اللي بعدها</button><button class="btn btn-ghost" onclick="go('#units')">كل الوحدات</button>`
+        : `<button class="btn btn-ghost" onclick="convOther()">محادثة تانية</button>`}
       <button class="btn btn-ghost" onclick="go('#home')">الرئيسية</button>
     </div>`;
 }
@@ -1828,6 +1837,110 @@ function certDraw(name){
   x.beginPath(); x.moveTo(150, H - 178); x.lineTo(430, H - 178); x.stroke();
   return c.toDataURL('image/png');
 }
+/* ================= curriculum units ================= */
+const UNITS = [
+  { id:'u1', title:'أول يوم ومواعيد المدرسة', words:['subject','timetable','uniform'], qs:[
+      { en:"Is this your first day at this school?", ar:'ده أول يوم ليك في المدرسة دي؟', kw:['yes','no','first','day'], min:3 },
+      { en:"What is your favourite subject?", ar:'إيه المادة اللي بتحبها أكتر؟', kw:['subject','favourite','like','maths','english','science'], min:3 },
+      { en:"Can you show me your timetable?", ar:'تقدر توريني الجدول؟', kw:['yes','timetable','here','this','show'], min:3 },
+      { en:"Do you have to wear a uniform here?", ar:'لازم تلبس يونيفورم هنا؟', kw:['yes','no','uniform','wear','have'], min:3 } ]},
+  { id:'u2', title:'جوه الفصل', words:['homework','mistake','borrow'], qs:[
+      { en:"Do you have any homework today?", ar:'عندك واجب النهارده؟', kw:['yes','no','homework','have'], min:3 },
+      { en:"Can I borrow your pen, please?", ar:'ممكن أستلف القلم بتاعك؟', kw:['yes','no','borrow','here','sure'], min:3 },
+      { en:"I think I made a mistake. Can you help me?", ar:'أنا عملت غلطة، تقدر تساعدني؟', kw:['yes','mistake','help','sure','of'], min:4 },
+      { en:"What should I do to fix my mistake?", ar:'أعمل إيه عشان أصلّح الغلطة؟', kw:['try','again','check','ask','look'], min:4 } ]},
+  { id:'u3', title:'الامتحانات والمراجعة', words:['exam','revise','practise'], qs:[
+      { en:"When is your next exam?", ar:'امتحانك الجاي إمتى؟', kw:['exam','on','next','week','monday'], min:3 },
+      { en:"How do you revise for English?", ar:'بتراجع إنجليزي إزاي؟', kw:['revise','read','write','words','every'], min:4 },
+      { en:"Do you practise speaking before the exam?", ar:'بتتمرن على الكلام قبل الامتحان؟', kw:['yes','no','practise','speak','with'], min:3 },
+      { en:"Are you nervous about the exam?", ar:'متوتر من الامتحان؟', kw:['yes','no','nervous','little','bit'], min:3 } ]},
+  { id:'u4', title:'المكتبة والقراءة', words:['library','hobby','describe'], qs:[
+      { en:"Do you go to the library every week?", ar:'بتروح المكتبة كل أسبوع؟', kw:['yes','no','library','go','sometimes'], min:3 },
+      { en:"What is your favourite hobby?", ar:'إيه الهواية اللي بتحبها؟', kw:['hobby','favourite','reading','football','drawing'], min:3 },
+      { en:"Can you describe your hobby in three sentences?", ar:'تقدر توصف هوايتك في ٣ جُمل؟', kw:['i','my','because','like','it'], min:8 },
+      { en:"Which book would you recommend?", ar:'ترشح لي كتاب إيه؟', kw:['book','recommend','about','story'], min:4 } ]},
+  { id:'u5', title:'الرياضة والأنشطة', words:['playground','competition','score'], qs:[
+      { en:"Do you play sports in the playground?", ar:'بتلعب رياضة في الفناء؟', kw:['yes','no','play','playground','football'], min:3 },
+      { en:"Are you in a competition this term?", ar:'فيه مسابقة بتحضرها الترم ده؟', kw:['yes','no','competition','term'], min:3 },
+      { en:"What was the score of your last match?", ar:'نتيجة آخر ماتش كانت كام؟', kw:['score','was','two','three','one','won','lost'], min:3 },
+      { en:"How often do you train?", ar:'بتتمرن قد إيه؟', kw:['train','every','week','day','twice'], min:3 } ]},
+  { id:'u6', title:'المستقبل والوظائف', words:['future','technology','clever'], qs:[
+      { en:"What job do you want in the future?", ar:'عايز تشتغل إيه في المستقبل؟', kw:['future','want','job','be','doctor','engineer'], min:4 },
+      { en:"Do you think technology will change schools?", ar:'تفتكر التكنولوجيا هتغيّر المدارس؟', kw:['yes','no','technology','think','change'], min:4 },
+      { en:"Who is the cleverest person you know?", ar:'أذكى شخص تعرفه مين؟', kw:['clever','person','my','know','is'], min:4 },
+      { en:"What will you study after school?", ar:'هتدرس إيه بعد المدرسة؟', kw:['study','will','after','want','university'], min:4 } ]},
+  { id:'u7', title:'المدرّسون والقواعد', words:['absent','promise','paragraph'], qs:[
+      { en:"Why were you absent yesterday?", ar:'إنت كنت غايب ليه إمبارح؟', kw:['absent','was','because','sick','ill','doctor'], min:4 },
+      { en:"Can you promise to do your homework every day?", ar:'تقدر توعد تعمل الواجب كل يوم؟', kw:['yes','promise','homework','will','i'], min:3 },
+      { en:"Write a short paragraph about your class. Can you say it out loud?", ar:'اكتب فقرة قصيرة عن فصلك وقولها بصوت عالي.', kw:['my','class','is','we','because'], min:8 },
+      { en:"Which teacher helps you most?", ar:'أي مدرّس بيساعدك أكتر؟', kw:['teacher','helps','most','because','my'], min:4 } ]},
+  { id:'u8', title:'البيئة والرأي', words:['environment','pollution','opinion'], qs:[
+      { en:"What do you do to protect the environment?", ar:'بتعمل إيه عشان تحمي البيئة؟', kw:['environment','i','recycle','use','less','protect'], min:5 },
+      { en:"Is pollution a big problem in your city?", ar:'التلوث مشكلة كبيرة في مدينتك؟', kw:['yes','no','pollution','problem','city','big'], min:4 },
+      { en:"What is your opinion about plastic bags?", ar:'إيه رأيك في أكياس البلاستيك؟', kw:['opinion','think','plastic','bags','bad','because'], min:5 },
+      { en:"What can schools do about pollution?", ar:'المدارس تقدر تعمل إيه في موضوع التلوث؟', kw:['schools','can','teach','trees','clean','more'], min:5 } ]}
+];
+function unitSet(u, idx){
+  return { title:u.title, en:'UNIT ' + (idx + 1), d:'كلمات الوحدة: ' + u.words.join(' · '), qs:u.qs };
+}
+function renderUnits(){
+  stopAll(); micUI(false);
+  app.innerHTML = `
+  <div class="wrap player">
+    <div class="pbar">
+      <button class="back" onclick="go('#home')">${ICON.arrowR} الرئيسية</button>
+      <div class="rail"><i class="now"></i></div>
+      <span class="scorepill">${ARD(UNITS.length)} وحدات</span>
+    </div>
+    <div class="panel" style="text-align:right">
+      <div class="step-kicker">وحدات المنهج</div>
+      <div class="step-title">محادثة قصيرة لكل وحدة</div>
+      <div style="font-size:14px;color:var(--soft);font-weight:700;margin-top:10px;line-height:1.9">كل وحدة فيها كلماتها، ومحادثة قصيرة بتستخدم الكلمات دي في الكلام. جاوب بصوتك، وفي الآخر تقرير.</div>
+    </div>
+    <div class="lessons" style="margin-top:18px">
+      ${UNITS.map((u, i) => `
+        <article class="lcard" onclick="go('#unit/${u.id}')">
+          <div class="lno">${ARD(i + 1)}</div>
+          <div class="ltxt">
+            <div class="len">UNIT ${ARD(i + 1)}</div>
+            <h3>${esc(u.title)}</h3>
+            <p>${esc(u.words.join(' · '))}</p>
+          </div>
+        </article>`).join('')}
+    </div>
+  </div>`;
+  liveEl = null; waveEl = null; micBtn = null;
+}
+function renderUnit(id){
+  stopAll(); micUI(false);
+  const idx = Math.max(0, UNITS.findIndex(u => u.id === id));
+  const set = unitSet(UNITS[idx], idx);
+  C = { set, i:0, rows:[], running:false, mode:'unit', uid:UNITS[idx].id };
+  app.innerHTML = `
+  <div class="wrap player">
+    <div class="pbar">
+      <button class="back" onclick="go('#units')">${ICON.arrowR} الوحدات</button>
+      <div class="rail"><i class="now"></i></div>
+      <span class="scorepill">${ARD(set.qs.length)} أسئلة</span>
+    </div>
+    ${!SR ? `<div class="srnote">المحادثة بالصوت محتاجة ${NEED_BROWSER} — افتح الصفحة من ${NEED_BROWSER} عشان تقدر تتكلم.</div>` : ''}
+    <div class="panel" id="convPanel">
+      <div class="step-kicker">وحدات المنهج · ${esc(set.en)}</div>
+      <div class="step-title">${esc(set.title)}</div>
+      <div style="font-size:14px;color:var(--soft);font-weight:700;text-align:center;margin-top:10px;line-height:1.9">${esc(set.d)}<br>محادثة قصيرة بكلمات الوحدة — التطبيق يسأل وإنت تجاوب بصوتك.</div>
+      <div class="controls">
+        <button class="btn btn-gold" onclick="convStart()">${ICON.mic} ابدأ المحادثة</button>
+        <button class="btn btn-ghost" onclick="go('#units')">كل الوحدات</button>
+      </div>
+    </div>
+  </div>`;
+  liveEl = null; waveEl = null; micBtn = null;
+}
+function unitNext(){
+  const i = UNITS.findIndex(u => u.id === (C && C.uid));
+  const n = UNITS[(i + 1) % UNITS.length];
+  if(n) go('#unit/' + n.id);
+}
 function route(){
   stopAll(); micUI(false);
   const h = location.hash || '#home';
@@ -1844,6 +1957,8 @@ function route(){
     else if(h === '#talk'){ renderTalk(); }
     else if(h === '#conv'){ renderConv(); }
     else if(h === '#cert'){ renderCert(); }
+    else if(h === '#units'){ renderUnits(); }
+    else if(h.match(/^#unit\/[a-z0-9]+$/)){ renderUnit(h.slice(6)); }
     else if(h === '#daily'){ renderDaily(); }
     else home();
   }
