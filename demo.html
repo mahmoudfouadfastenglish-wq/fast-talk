@@ -172,6 +172,8 @@ h1 em{font-style:normal;background:linear-gradient(120deg,var(--gold) 0%,#FFE79A
 .mic-hint{font-size:13px;font-weight:800;color:var(--dim)}
 .result{margin-top:18px;text-align:center;font-size:16px;font-weight:900;min-height:26px}
 .result .ok{color:var(--mint)}.result .mid{color:var(--gold)}.result .bad{color:var(--red)}
+.cert-input{width:100%;background:#0C1435;border:1px solid rgba(255,201,60,.45);border-radius:14px;padding:14px 18px;color:#fff;font-size:18px;font-weight:800;font-family:inherit;text-align:center;direction:ltr;outline:none}
+.cert-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,201,60,.15)}
 .crep{margin-top:18px;display:flex;flex-direction:column;gap:10px;text-align:right}
 .crep .row{border:1px solid var(--line2);background:rgba(20,29,74,.55);border-radius:14px;padding:12px 15px}
 .crep .row.ok{border-color:rgba(47,227,166,.42);background:rgba(47,227,166,.07)}
@@ -880,7 +882,7 @@ function home(){
     </section>
 
     <section class="sec" id="today">
-      <div class="tracks" style="grid-template-columns:repeat(3,1fr)">
+      <div class="tracks" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
         <article class="track open gold" onclick="go('#daily')">
           <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 2.4 1.2 4 2.4 5.4.8.9 1.3 1.6 1.5 2.6h6.2c.2-1 .7-1.7 1.5-2.6C17.8 13 19 11.4 19 9a7 7 0 0 0-7-7zm-3.2 17h6.4l-.4 1.6c-.1.5-.6.9-1.2.9h-3.2c-.6 0-1.1-.4-1.2-.9L8.8 19z"/></svg></div>
           <div class="en">DAILY</div>
@@ -901,6 +903,13 @@ function home(){
           <h3>محادثة كاملة</h3>
           <p>التطبيق يسأل وإنت تجاوب بصوتك — وتقرير بكل إجابة في الآخر.</p>
           <span class="soon">تقرير في آخر المحادثة</span>
+        </article>
+        <article class="track open gold" onclick="go('#cert')">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 2 9.2 8.6 2 9.3l5.4 4.8L5.8 21 12 17.4 18.2 21l-1.6-6.9L22 9.3l-7.2-.7z"/></svg></div>
+          <div class="en">CERTIFICATE</div>
+          <h3>شهادة إنجاز</h3>
+          <p>اكتب اسمك وتطلع شهادة بصورة تنزّلها وتحتفظ بها.</p>
+          <span class="soon">باسمك كصورة</span>
         </article>
       </div>
     </section>
@@ -1731,6 +1740,94 @@ function convNote(ok, mid, bad, avg){
   if(mid >= 2) return 'في إجابات ناقصة شوية. اسمع السؤال تاني وجاوب بجملة كاملة فيها سبب.';
   return 'إجاباتك كاملة وواضحة — كمّل على نفس الشكل، وده اللي بيفرق في الكلام الحقيقي.';
 }
+/* ================= certificate ================= */
+function renderCert(){
+  stopAll(); micUI(false);
+  let saved = '';
+  try{ saved = localStorage.getItem('ft_name') || ''; }catch(e){}
+  app.innerHTML = `
+  <div class="wrap player">
+    <div class="pbar">
+      <button class="back" onclick="go('#home')">${ICON.arrowR} الرئيسية</button>
+      <div class="rail"><i class="now"></i></div>
+      <span class="scorepill">شهادة</span>
+    </div>
+    <div class="panel" id="certPanel">
+      <div class="step-kicker">شهادة إنجاز</div>
+      <div class="step-title">اكتب اسمك على الشهادة</div>
+      <div style="max-width:440px;margin:20px auto 0">
+        <input id="certName" class="cert-input" placeholder="Your name in English" value="${esc(saved)}" maxlength="28">
+      </div>
+      <div class="controls">
+        <button class="btn btn-gold" onclick="certMake()">اعمل الشهادة ${ICON.next}</button>
+        <button class="btn btn-ghost" onclick="go('#home')">الرئيسية</button>
+      </div>
+    </div>
+    <div id="certOut"></div>
+  </div>`;
+  liveEl = null; waveEl = null; micBtn = null;
+}
+function certMake(){
+  const el = document.getElementById('certName');
+  const name = ((el && el.value) || '').trim().replace(/\s+/g, ' ');
+  if(!name){ toast('اكتب اسمك بالإنجليزي الأول'); return; }
+  try{ localStorage.setItem('ft_name', name); }catch(e){}
+  const url = certDraw(name);
+  const out = document.getElementById('certOut');
+  if(!out) return;
+  out.innerHTML = `
+    <img src="${url}" alt="شهادة إنجاز" style="width:100%;margin-top:18px;border-radius:16px;border:1px solid var(--line2);display:block">
+    <div class="controls">
+      <a class="btn btn-gold" href="${url}" download="Fast-Talk-Certificate.png">نزّل الشهادة</a>
+      <button class="btn btn-ghost" onclick="renderCert()">اسم تاني</button>
+    </div>`;
+}
+function certDraw(name){
+  const W = 1400, H = 990;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#0A1330'); g.addColorStop(.55, '#111C4A'); g.addColorStop(1, '#0A1230');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const rg = x.createRadialGradient(W * .5, H * .12, 0, W * .5, H * .12, W * .8);
+  rg.addColorStop(0, 'rgba(255,201,60,.16)'); rg.addColorStop(1, 'rgba(255,201,60,0)');
+  x.fillStyle = rg; x.fillRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(255,201,60,.9)'; x.lineWidth = 4; x.strokeRect(40, 40, W - 80, H - 80);
+  x.strokeStyle = 'rgba(255,201,60,.32)'; x.lineWidth = 1.5; x.strokeRect(58, 58, W - 116, H - 116);
+  x.textAlign = 'center';
+  x.fillStyle = '#FFC93C'; x.font = '700 27px Georgia, serif';
+  x.fillText('F A S T   E N G L I S H', W / 2, 180);
+  x.fillStyle = '#FFFFFF'; x.font = '900 78px Georgia, serif';
+  x.fillText('Certificate of Achievement', W / 2, 292);
+  x.fillStyle = '#B9C4E6'; x.font = '500 30px Georgia, serif';
+  x.fillText('This certificate is proudly presented to', W / 2, 392);
+  let size = 116;
+  do{ x.font = '900 ' + size + 'px Georgia, serif'; size -= 4; }
+  while(x.measureText(name).width > W - 360 && size > 40);
+  x.fillStyle = '#FFC93C';
+  x.fillText(name, W / 2, 536);
+  x.strokeStyle = 'rgba(255,201,60,.5)'; x.lineWidth = 3;
+  x.beginPath(); x.moveTo(W / 2 - 300, 580); x.lineTo(W / 2 + 300, 580); x.stroke();
+  x.fillStyle = '#E7EDFF'; x.font = '500 30px Georgia, serif';
+  x.fillText('for completing English speaking practice on Fast Talk', W / 2, 646);
+  const st = loadStreak();
+  if(st.count > 0){
+    x.fillStyle = '#9FB0DA'; x.font = '600 26px Georgia, serif';
+    x.fillText(st.count + (st.count === 1 ? ' day streak' : ' days streak') + ' · free English practice', W / 2, 700);
+  }
+  const d = new Date();
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  x.textAlign = 'center'; x.fillStyle = '#B9C4E6'; x.font = '500 25px Georgia, serif';
+  x.fillText(d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear(), 290, H - 142);
+  x.textAlign = 'right'; x.fillStyle = '#FFFFFF'; x.font = 'italic 700 44px Georgia, serif';
+  x.fillText('Mr. Mahmoud Fouad', W - 150, H - 158);
+  x.fillStyle = '#8FA0CC'; x.font = '500 21px Georgia, serif';
+  x.fillText('Fast English · English speaking practice', W - 150, H - 120);
+  x.strokeStyle = 'rgba(255,255,255,.28)'; x.lineWidth = 1.5;
+  x.beginPath(); x.moveTo(W - 150, H - 178); x.lineTo(W - 520, H - 178); x.stroke();
+  x.beginPath(); x.moveTo(150, H - 178); x.lineTo(430, H - 178); x.stroke();
+  return c.toDataURL('image/png');
+}
 function route(){
   stopAll(); micUI(false);
   const h = location.hash || '#home';
@@ -1746,6 +1843,7 @@ function route(){
     if(sm){ renderSound(sm[1]); }
     else if(h === '#talk'){ renderTalk(); }
     else if(h === '#conv'){ renderConv(); }
+    else if(h === '#cert'){ renderCert(); }
     else if(h === '#daily'){ renderDaily(); }
     else home();
   }
