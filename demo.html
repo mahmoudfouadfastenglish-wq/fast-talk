@@ -264,7 +264,7 @@ footer .free{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font
    ========================================================= */
 const LESSONS = [
   {
-    id:"airport", title:"في المطار", en:"At the Airport", level:"كلام الحياة · A1", mins:6,
+    id:"airport", title:"في المطار", en:"At the Airport", level:"كلام الحياة · A1", mins:6, scene:"حوار في المطار",
     words:[
       { en:"flight",      ar:"رحلة طيران", ex:"The flight was on time.",       ix:5  },
       { en:"luggage",     ar:"أمتعة",      ex:"My luggage is heavy.",          ix:6  },
@@ -285,7 +285,7 @@ const LESSONS = [
     ]
   },
   {
-    id:"restaurant", title:"في المطعم", en:"At the Restaurant", level:"كلام الحياة · A1", mins:6,
+    id:"restaurant", title:"في المطعم", en:"At the Restaurant", level:"كلام الحياة · A1", mins:6, scene:"حوار في المطعم",
     words:[
       { en:"bill",        ar:"فاتورة",     ex:"Can I have the bill, please?",  ix:13 },
       { en:"delicious",   ar:"لذيذ",       ex:"The food was delicious.",       ix:12 },
@@ -306,7 +306,7 @@ const LESSONS = [
     ]
   },
   {
-    id:"shop", title:"في السوق", en:"At the Shop", level:"كلام الحياة · A1", mins:6,
+    id:"shop", title:"في السوق", en:"At the Shop", level:"كلام الحياة · A1", mins:6, scene:"حوار في السوق",
     words:[
       { en:"price",    ar:"سعر",          ex:"What is the price of this watch?", ix:2  },
       { en:"discount", ar:"خصم",          ex:"Is there a discount?",             ix:3  },
@@ -765,7 +765,7 @@ function stepRole(){
   const p = document.getElementById('panel');
   p.innerHTML = `
     <div class="step-kicker">${L().title} · الخطوة ٣ من ٣</div>
-    <div class="step-title">حوار في المطار — التطبيق بيقول دوره، وإنت بتقول دورك</div>
+    <div class="step-title">${L().scene} — التطبيق بيقول دوره، وإنت بتقول دورك</div>
     <div style="margin-top:20px" id="turns">
       ${L().role.map((t, i) => `
         <div class="rev" style="align-items:flex-start;flex-direction:column;gap:6px;margin-bottom:10px">
