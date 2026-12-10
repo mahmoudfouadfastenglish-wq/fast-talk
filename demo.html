@@ -756,7 +756,7 @@ function micWarn(msg){
   if(!el){
     el = document.createElement('div');
     el.id = 'micNote'; el.className = 'srnote';
-    el.style.cssText = 'margin:0 0 14px;border:1px solid rgba(255,201,60,.45);background:rgba(255,201,60,.12);color:#FFE7A3;border-radius:14px;padding:11px 16px;font-size:13.5px;font-weight:800;text-align:center;line-height:1.7';
+    el.style.cssText = 'margin:0 0 14px;border:1px solid rgba(255,201,60,.45);background:#241E06;color:#FFE7A3;border-radius:14px;padding:11px 16px;font-size:13.5px;font-weight:800;text-align:center;line-height:1.7';
     const host = document.querySelector('.wrap.player') || document.querySelector('.wrap') || app;
     if(host && host.firstChild) host.insertBefore(el, host.firstChild); else if(host) host.appendChild(el);
   }
