@@ -260,7 +260,7 @@ footer .free{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font
       <span class="bolt"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg></span>
       <b>Fast <i>Talk</i></b>
     </button>
-    <span class="chip"><i class="dot"></i> نسخة تجريبية · ١٦ درس جاهز</span>
+    <span class="chip"><i class="dot"></i> نسخة تجريبية · ١٦ درس · ١٣ محادثة · ٨ أصوات</span>
   </div>
 </header>
 
@@ -831,7 +831,7 @@ const TRACKS = [
   { ico:'<path d="M12 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 12c4.4 0 8 2.2 8 5v3H4v-3c0-2.8 3.6-5 8-5z"/>', name:'الصغار', en:'KIDS', d:'حروف وأصوات وكلمات أولى بالترديد واللعب.', open:false },
   { ico:'<path d="M4 5h16v2H4zm0 6h16v2H4zm0 6h10v2H4z"/>', name:'طلاب المدارس', en:'SCHOOL', d:'محادثات وكلمات ومواقف لكل صف.', open:true, go:'school' },
   { ico:'<path d="M12 2 2 8l10 6 10-6-10-6zm0 14L4 11.2V16l8 5 8-5v-4.8L12 16z"/>', name:'كلام الحياة', en:'EVERYDAY · A1–C1', d:'سفر، شغل، سوق، مقابلات — كلام تستخدمه كل يوم.', open:true, go:'lessons' },
-  { ico:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2c1.7 0 3.3 2.9 3.8 7H8.2C8.7 6.9 10.3 4 12 4zM4.3 11h2.5c.1-2.2.5-4.2 1.2-5.7A8 8 0 0 0 4.3 11zm0 2a8 8 0 0 0 3.7 5.7c-.7-1.5-1.1-3.5-1.2-5.7H4.3zM11 19.9c-1-1.2-1.7-3.4-1.9-6.9h1.9v6.9z"/>', name:'آيلتس', en:'IELTS · UP TO BAND 9', d:'Part 2 cue cards وتقييم فوري بنفس شكل الامتحان.', open:false }
+  { ico:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2c1.7 0 3.3 2.9 3.8 7H8.2C8.7 6.9 10.3 4 12 4zM4.3 11h2.5c.1-2.2.5-4.2 1.2-5.7A8 8 0 0 0 4.3 11zm0 2a8 8 0 0 0 3.7 5.7c-.7-1.5-1.1-3.5-1.2-5.7H4.3zM11 19.9c-1-1.2-1.7-3.4-1.9-6.9h1.9v6.9z"/>', name:'آيلتس', en:'IELTS · PART 2', d:'كروت Part 2 بدقيقة تحضير ودقيقتين كلام وتقييم فوري.', open:true, go:'ielts' }
 ];
 const ARD = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
 function lessonCards(track){
@@ -917,6 +917,13 @@ function home(){
           <h3>وحدات المنهج</h3>
           <p>كل وحدة بكلماتها ومحادثة قصيرة تستخدمها.</p>
           <span class="soon">٨ وحدات جاهزة</span>
+        </article>
+        <article class="track open gold" onclick="go('#levels')">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 20h4v-6H3zm7 0h4V4h-4zm7 0h4v-9h-4z"/></svg></div>
+          <div class="en">LEVELS</div>
+          <h3>المستويات</h3>
+          <p>ابدأ من مستواك: A1 أو A2 أو B1 — محادثات لكل مستوى.</p>
+          <span class="soon">٣ مستويات</span>
         </article>
       </div>
     </section>
@@ -1278,6 +1285,42 @@ const SOUNDS = [
       { en:"stop", ar:"يقف", wrong:"stob", tip:"في الآخر نفس خفيف — مش b." },
       { en:"pay", ar:"يدفع", wrong:"bay", tip:"الـp نفس خفيف من الشفتين." },
       { en:"apple", ar:"تفاحة", wrong:"abble", tip:"الـp في النص." }
+    ] },
+  { id:"sh", en:"SH", letter:"sh", title:"الصوت sh", short:"she · shop · fish", how:"لخّ شفتيك لقدّام شوية واطلع نفس من غير صوت، زي لما تقول «ششش» لحد يهدى. لو طلعت «س» يبقى اللسان قدام زيادة.", pat:"sh",
+    words:[
+      { en:"she", ar:"هي", wrong:"see", tip:"لخّ شفتيك — مش «سي»." },
+      { en:"shop", ar:"محل", wrong:"sop", tip:"ابدأ بـsh من غير صوت — مش s." },
+      { en:"wash", ar:"يغسل", wrong:"wass", tip:"في الآخر sh — مش «واس»." },
+      { en:"fish", ar:"سمكة", wrong:"fiss", tip:"sh في الآخر: نفس هادي مش س." },
+      { en:"English", ar:"إنجليزي", wrong:"Engliss", tip:"في النص sh — مش «إنجليس»." },
+      { en:"short", ar:"قصير", wrong:"sort", tip:"الـsh مش س." }
+    ] },
+  { id:"ch", en:"CH", letter:"ch", title:"الصوت ch", short:"chair · teacher · watch", how:"ابدأ بـ«ت» وشفتيك متقدّمة شوية، وبعدها نفس هادي زي sh — يطلع صوت واحد مش صوتين.", pat:"ch",
+    words:[
+      { en:"chair", ar:"كرسي", wrong:"share", tip:"ch مش sh: ابدأ بت مقدّمة." },
+      { en:"teacher", ar:"مدرّس", wrong:"teasher", tip:"في الآخر ch — مش sh." },
+      { en:"watch", ar:"ساعة / يشاهد", wrong:"wash", tip:"في الآخر ch — مش sh." },
+      { en:"lunch", ar:"غدا", wrong:"lunsh", tip:"ch في الآخر: ت + نفس." },
+      { en:"cheap", ar:"رخيص", wrong:"sheep", tip:"ch مش sh — «تشيب» مش «شيب»." },
+      { en:"much", ar:"كتير", wrong:"mush", tip:"في الآخر ch." }
+    ] },
+  { id:"w", en:"W", letter:"w", title:"الصوت w", short:"we · water · work", how:"استدير شفتيك زي «و» بس من غير ما تلمّ سنانك على شفتك. لو لمست سنانك على شفتك هتطلع v.", pat:"w",
+    words:[
+      { en:"we", ar:"إحنا", wrong:"vee", tip:"شفتيك مستديرة من غير لمس — مش v." },
+      { en:"water", ar:"ميّة", wrong:"vater", tip:"الـw مش v." },
+      { en:"work", ar:"شغل / يشتغل", wrong:"vork", tip:"ابدأ بشفتين مستديرين." },
+      { en:"window", ar:"شبّاك", wrong:"vindow", tip:"الـw من الشفتين — مش v." },
+      { en:"swim", ar:"يعوم", wrong:"svim", tip:"بعد الـs: شفتين مستديرين." },
+      { en:"want", ar:"عايز", wrong:"vant", tip:"الـw مش v." }
+    ] },
+  { id:"ee", en:"EE", letter:"ee", title:"الصوت ee الطويل", short:"see · meet · green", how:"افتح فمك شوية وابتسم، واطوّل الصوت: «إييي». لو قصّرته هيبقى صوت تاني خالص زي «إت» بدل «إيت».", pat:"ee",
+    words:[
+      { en:"see", ar:"يشوف", wrong:"say", tip:"اطوّل الصوت — مش «سيه»." },
+      { en:"meet", ar:"يقابل", wrong:"met", tip:"ee طويل — مش «مِت»." },
+      { en:"green", ar:"أخضر", wrong:"grin", tip:"اطوّل الـee." },
+      { en:"read", ar:"يقرا", wrong:"red", tip:"read الحاضر بـee طويلة — مش «ريد»." },
+      { en:"easy", ar:"سهل", wrong:"azy", tip:"ابدأ بـee واضحة وطويلة." },
+      { en:"please", ar:"لو سمحت", wrong:"pleas", tip:"اطوّل الآخر شوية." }
     ] }
 ];
 
@@ -1376,7 +1419,27 @@ const DAILY = [
   { en:"The library has many books.", ar:"المكتبة فيها كتب كتير." },
   { en:"Where is the nearest pharmacy?", ar:"أقرب صيدلية فين؟" },
   { en:"I would like a cup of coffee, please.", ar:"عايز فنجان قهوة، لو سمحت." },
-  { en:"What did you do at the weekend?", ar:"عملت إيه في الويكند؟" }
+  { en:"What did you do at the weekend?", ar:"عملت إيه في الويكند؟" },
+  { en:"I usually wake up at six in the morning.", ar:"عادةً بصحى الساعة ٦ الصبح." },
+  { en:"Can I have the bill, please?", ar:"ممكن الحساب، لو سمحت؟" },
+  { en:"I have lived in this city for five years.", ar:"ساكن في المدينة دي من ٥ سنين." },
+  { en:"She is better than me at speaking.", ar:"هي أحسن مني في الكلام." },
+  { en:"I am looking for the nearest bank.", ar:"بدوّر على أقرب بنك." },
+  { en:"We should leave early tomorrow.", ar:"لازم نمشي بدري بكرة." },
+  { en:"What do you think about this idea?", ar:"إيه رأيك في الفكرة دي؟" },
+  { en:"I have never been to London.", ar:"عمري ما رحت لندن." },
+  { en:"Could you say that again, please?", ar:"ممكن تقولها تاني، لو سمحت؟" },
+  { en:"I would rather stay at home tonight.", ar:"أفضّل أقعد في البيت الليلة." },
+  { en:"He has been working here since 2020.", ar:"هو شغال هنا من ٢٠٢٠." },
+  { en:"If I had time, I would travel more.", ar:"لو كان عندي وقت، كنت سافرت أكتر." },
+  { en:"My brother is taller than me.", ar:"أخويا أطول مني." },
+  { en:"I am going to start a new course next week.", ar:"هبدأ كورس جديد الأسبوع الجاي." },
+  { en:"Please speak slowly, I am still learning.", ar:"اتكلم على مهلك، أنا لسه بتعلم." },
+  { en:"This is the best restaurant in the area.", ar:"ده أحسن مطعم في المنطقة." },
+  { en:"I need to finish this before Friday.", ar:"محتاج أخلص ده قبل الجمعة." },
+  { en:"How long does it take to get there?", ar:"بتاخد وقت قد إيه للوصول هناك؟" },
+  { en:"I enjoy learning new words every day.", ar:"بحب أتعلم كلمات جديدة كل يوم." },
+  { en:"Thank you for your help, I really appreciate it.", ar:"شكرًا على مساعدتك، أنا ممنون جدًا." }
 ];
 function dayIdx(){
   const d = new Date();
@@ -1414,7 +1477,19 @@ const TALK = [
   "Talk about a job you want in the future. Why do you want it?",
   "What did you eat yesterday? Describe your favourite food.",
   "Talk about learning English. What is easy and what is difficult?",
-  "Describe your best friend. What do you do together?"
+  "Describe your best friend. What do you do together?",
+  "Talk about your morning routine. What do you do first?",
+  "Describe the room you are in now.",
+  "Talk about a trip you remember. Where did you go?",
+  "What do you do when you feel tired?",
+  "Describe your favourite place in your city.",
+  "Talk about a person you admire. Why?",
+  "What did you do last weekend?",
+  "How do you practise English outside school?",
+  "Talk about a film or series you liked.",
+  "What is easy and what is hard about learning English?",
+  "Describe your perfect day from morning to night.",
+  "Talk about a problem you solved recently."
 ];
 function talkPrompt(){ return TALK[dayIdx() % TALK.length]; }
 let T = { running:false, left:30, timer:null };
@@ -1612,14 +1687,96 @@ const CONV = [
       { en:"Do you have any questions for me?", ar:'عندك أي سؤال ليّا؟', kw:['yes','no','question','when','how','time'], min:2 }
     ]}
 ];
+CONV[0].id = 'firstday'; CONV[0].lvl = 'A1';
+CONV[1].id = 'shop';     CONV[1].lvl = 'A1';
+CONV[2].id = 'doctor';   CONV[2].lvl = 'A1';
+CONV[3].id = 'interview';CONV[3].lvl = 'A2';
+CONV.push(
+  { id:'airport', lvl:'A1', title:'في المطار', en:'AT THE AIRPORT', d:'تسجيل السفر والشنط والبوابة — أسئلة قصيرة وإجابات واضحة.',
+    qs:[
+      { en:"Good morning. Where are you flying today?", ar:'مسافر فين النهارده؟', kw:['flying','fly','to','today','i'], min:3 },
+      { en:"Can I see your passport, please?", ar:'ممكن أشوف الباسبور؟', kw:['yes','here','passport','sure','this'], min:2 },
+      { en:"How many bags are you checking in?", ar:'بتشيّك كام شنطة؟', kw:['bag','bags','one','two','three'], min:2 },
+      { en:"Would you like a window or an aisle seat?", ar:'عايز كرسي جنب الشباك ولا الممر؟', kw:['window','aisle','seat','please'], min:2 },
+      { en:"Your gate is twelve. Do you have any questions?", ar:'بوابتك ١٢. عندك أي سؤال؟', kw:['no','yes','thank','gate','time'], min:2 }
+    ] },
+  { id:'hotel', lvl:'A1', title:'في الفندق', en:'AT THE HOTEL', d:'حجز الغرفة، عدد الليالي، والفطار — كلام محترم ومختصر.',
+    qs:[
+      { en:"Welcome. Do you have a reservation?", ar:'أهلاً. عندك حجز؟', kw:['yes','no','reservation','booking','name'], min:3 },
+      { en:"How many nights will you stay?", ar:'هتقعد كام ليلة؟', kw:['night','nights','two','three','stay'], min:2 },
+      { en:"Would you like breakfast included?", ar:'تحب الفطار يكون شامل؟', kw:['yes','no','breakfast','please'], min:2 },
+      { en:"Check-out is at eleven. Is that okay?", ar:'الخروج الساعة ١١. تمام؟', kw:['yes','ok','fine','no','later'], min:2 },
+      { en:"Here is your key. Do you need help with your bags?", ar:'ده المفتاح. محتاج مساعدة في الشنط؟', kw:['yes','no','thank','help','bags'], min:2 }
+    ] },
+  { id:'restaurant', lvl:'A1', title:'في المطعم', en:'AT THE RESTAURANT', d:'ترابيزة، منيو، طلب، وحساب — أهم كلام في أي مطعم.',
+    qs:[
+      { en:"Good evening. A table for how many?", ar:'مساء الخير. ترابيزة لكام فرد؟', kw:['table','two','four','for','people'], min:2 },
+      { en:"Would you like to see the menu?", ar:'تحب تشوف المنيو؟', kw:['yes','menu','please','no'], min:2 },
+      { en:"What would you like to drink?", ar:'تحب تشرب إيه؟', kw:['water','juice','tea','coffee','drink'], min:2 },
+      { en:"How is your food?", ar:'الأكل عامل إيه؟', kw:['good','nice','delicious','very','it'], min:2 },
+      { en:"Would you like anything else?", ar:'تحب حاجة تانية؟', kw:['no','yes','dessert','coffee','thank','bill'], min:2 }
+    ] },
+  { id:'directions', lvl:'A1', title:'السؤال عن الطريق', en:'ASKING THE WAY', d:'تسأل على مكان وتفهم الرد — يمين وشمال وقدّام.',
+    qs:[
+      { en:"Excuse me, can I help you?", ar:'لو سمحت، أقدر أساعدك؟', kw:['yes','where','looking','excuse','sorry'], min:3 },
+      { en:"Where do you want to go?", ar:'عايز تروح فين؟', kw:['go','want','to','station','bank','hospital'], min:3 },
+      { en:"Is it far from here?", ar:'بعيد من هنا؟', kw:['no','yes','far','walk','near'], min:2 },
+      { en:"Should I turn left or right?", ar:'ألف شمال ولا يمين؟', kw:['left','right','turn','straight'], min:2 },
+      { en:"Thank you. Is there a bus?", ar:'شكرًا. فيه أتوبيس؟', kw:['yes','no','bus','thank'], min:2 }
+    ] },
+  { id:'phone', lvl:'A2', title:'مكالمة تليفون', en:'ON THE PHONE', d:'مكالمة رسمية قصيرة: مين معايا، وانتظر، وأعيد الاتصال.',
+    qs:[
+      { en:"Hello, who is speaking?", ar:'أهلاً، مين معايا؟', kw:['this','is','my','name','speaking'], min:3 },
+      { en:"Can I speak to Mr Ahmed, please?", ar:'ممكن أكلم مستر أحمد؟', kw:['yes','no','hold','moment','speaking'], min:3 },
+      { en:"Can you call back later?", ar:'ممكن تعاود الاتصال بعدين؟', kw:['yes','no','call','later','time'], min:2 },
+      { en:"What is your phone number?", ar:'رقم تليفونك كام؟', kw:['number','is','my','zero','five'], min:3 },
+      { en:"Can you send me a message instead?", ar:'ممكن تبعتلي رسالة بدل كده؟', kw:['yes','no','message','send','sure'], min:2 }
+    ] },
+  { id:'bank', lvl:'A2', title:'في البنك', en:'AT THE BANK', d:'فتح حساب، سحب فلوس، وإيصال — كلام محترم وواضح.',
+    qs:[
+      { en:"Good morning. How can I help you?", ar:'صباح الخير. أقدر أساعدك إزاي؟', kw:['want','open','account','withdraw','card','help'], min:4 },
+      { en:"Do you have your ID with you?", ar:'معاك البطاقة؟', kw:['yes','no','id','have','here'], min:2 },
+      { en:"How much would you like to withdraw?", ar:'عايز تسحب كام؟', kw:['pound','riyal','dollar','hundred','withdraw'], min:2 },
+      { en:"Would you like a receipt?", ar:'تحب إيصال؟', kw:['yes','no','receipt','please'], min:2 },
+      { en:"Is there anything else?", ar:'فيه حاجة تانية؟', kw:['no','yes','thank','that','all'], min:2 }
+    ] },
+  { id:'pharmacy', lvl:'A2', title:'في الصيدلية', en:'AT THE PHARMACY', d:'توصف اللي حاسس بيه وتفهم طريقة الدوا.',
+    qs:[
+      { en:"Good afternoon. What do you need?", ar:'مساء الخير. محتاج إيه؟', kw:['need','medicine','pain','headache','something'], min:3 },
+      { en:"Do you have a prescription?", ar:'معاك روشتة؟', kw:['yes','no','prescription','doctor'], min:2 },
+      { en:"Are you allergic to anything?", ar:'عندك حساسية من حاجة؟', kw:['no','yes','allergic','nothing'], min:2 },
+      { en:"Take one tablet twice a day. Do you understand?", ar:'خد قرص مرتين في اليوم. فهمت؟', kw:['yes','understand','thank','ok'], min:2 },
+      { en:"Do you have any questions about the medicine?", ar:'عندك سؤال عن الدوا؟', kw:['no','yes','question','how','when'], min:2 }
+    ] },
+  { id:'worksmall', lvl:'B1', title:'كلام مع زميل في الشغل', en:'SMALL TALK AT WORK', d:'كلام خفيف مع زميل: الويكند، الشغل، والغدا — إجابات أطول شوية.',
+    qs:[
+      { en:"How was your weekend?", ar:'الويكند كان عامل إيه؟', kw:['was','good','weekend','went','stayed'], min:4 },
+      { en:"What do you do at work?", ar:'بتعمل إيه في الشغل؟', kw:['work','i','do','job','with'], min:5 },
+      { en:"Do you enjoy your job? Why?", ar:'بتحب شغلك؟ ليه؟', kw:['yes','no','enjoy','because','like'], min:5 },
+      { en:"How do you travel to work?", ar:'بتروح الشغل إزاي؟', kw:['travel','bus','car','walk','drive'], min:3 },
+      { en:"Would you like to have lunch together?", ar:'تحب نتغدى مع بعض؟', kw:['yes','no','lunch','sure','sorry'], min:2 }
+    ] },
+  { id:'opinions', lvl:'B1', title:'رأي ومناقشة', en:'OPINIONS', d:'أسئلة مفتوحة — جاوب برأيك وسبب ومثال.',
+    qs:[
+      { en:"What do you think about living in a big city?", ar:'إيه رأيك في العيشة في مدينة كبيرة؟', kw:['think','city','big','because','living'], min:6 },
+      { en:"Do you agree that schools should give less homework?", ar:'توافق إن المدارس تقلل الواجب؟', kw:['agree','homework','think','because','yes','no'], min:6 },
+      { en:"How has technology changed the way you study?", ar:'التكنولوجيا غيّرت طريقة مذاكرتك إزاي؟', kw:['technology','changed','study','phone','online'], min:6 },
+      { en:"What would you do to improve your English faster?", ar:'هتعمل إيه تحسّن إنجليزي أسرع؟', kw:['would','english','practise','watch','speak'], min:6 },
+      { en:"Can you give me one example?", ar:'تقدر تديني مثال واحد؟', kw:['for','example','when','like','i'], min:4 }
+    ] }
+);
 let CONV_SEL = -1;
 let C = { set:null, i:0, rows:[], running:false };
 function convPick(){
   if(CONV_SEL < 0) CONV_SEL = dayIdx() % CONV.length;
   return CONV[CONV_SEL % CONV.length];
 }
-function renderConv(){
+function renderConv(id){
   stopAll(); micUI(false);
+  if(id){
+    const k = CONV.findIndex(c => c.id === id);
+    if(k >= 0) CONV_SEL = k;
+  }
   C = { set:convPick(), i:0, rows:[], running:false, mode:'conv' };
   app.innerHTML = `
   <div class="wrap player">
@@ -1630,7 +1787,7 @@ function renderConv(){
     </div>
     ${!SR ? `<div class="srnote">المحادثة بالصوت محتاجة ${NEED_BROWSER} — افتح الصفحة من ${NEED_BROWSER} عشان تقدر تتكلم.</div>` : ''}
     <div class="panel" id="convPanel">
-      <div class="step-kicker">محادثة كاملة · ${esc(C.set.en)}</div>
+      <div class="step-kicker">محادثة كاملة · ${esc(C.set.en)}${C.set.lvl ? ' · ' + esc(C.set.lvl) : ''}</div>
       <div class="step-title">${esc(C.set.title)}</div>
       <div style="font-size:14px;color:var(--soft);font-weight:700;text-align:center;margin-top:10px;line-height:1.9">${esc(C.set.d)}<br>التطبيق بيسأل بصوت بريطاني، وإنت بتجاوب بصوتك. في الآخر تقرير بكل إجابة.</div>
       <div class="controls">
@@ -1941,6 +2098,167 @@ function unitNext(){
   const n = UNITS[(i + 1) % UNITS.length];
   if(n) go('#unit/' + n.id);
 }
+/* ================= levels ================= */
+const LVLS = [
+  { id:'A1', name:'A1 · مبتدئ', d:'جُمل قصيرة وكلام يومي بسيط: تعرّف، مطعم، محل، طريق، مطار.' },
+  { id:'A2', name:'A2 · متوسط', d:'مواقف محتاجة جُمل أطول: مكالمة، بنك، صيدلية، مقابلة شغل.' },
+  { id:'B1', name:'B1 · متقدّم', d:'رأي وسبب ومثال: نقاش، شغل، مواضيع مفتوحة.' }
+];
+function renderLevels(){
+  stopAll(); micUI(false);
+  app.innerHTML = `
+  <div class="wrap player">
+    <div class="pbar">
+      <button class="back" onclick="go('#home')">${ICON.arrowR} الرئيسية</button>
+      <div class="rail"><i class="now"></i></div>
+      <span class="scorepill">${ARD(LVLS.length)} مستويات</span>
+    </div>
+    <div class="panel" style="text-align:right">
+      <div class="step-kicker">المستويات</div>
+      <div class="step-title">ابدأ من مستواك</div>
+      <div style="font-size:14px;color:var(--soft);font-weight:700;margin-top:10px;line-height:1.9">كل مستوى فيه محادثات كاملة جاهزة. جرّب اللي فوق مستواك بشوية — ده اللي بيرفعك.</div>
+    </div>
+    ${LVLS.map(L => {
+      const cs = CONV.filter(c => (c.lvl || 'A1') === L.id);
+      const ls = LESSONS.filter(l => (l.track === 'school' ? 'A2' : 'A1') === L.id);
+      return `
+      <div class="panel" style="margin-top:16px;text-align:right">
+        <div class="step-kicker">${esc(L.name)}</div>
+        <div style="font-size:14px;color:var(--soft);font-weight:700;margin-top:8px;line-height:1.8">${esc(L.d)}</div>
+        <div class="lessons" style="margin-top:14px">
+          ${cs.map(c => `<article class="lcard" onclick="go('#conv/${c.id}')"><div class="ltxt"><div class="len">${esc(c.lvl)} · CONVERSATION</div><h3>${esc(c.title)}</h3><p>${esc(c.en)} · ${ARD(c.qs.length)} أسئلة</p></div></article>`).join('')}
+          ${ls.slice(0, 4).map(l => `<article class="lcard" onclick="openLesson('${l.id}')"><div class="ltxt"><div class="len">${esc(l.level)}</div><h3>${esc(l.title)}</h3><p>${esc(l.en)}</p></div></article>`).join('')}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+  liveEl = null; waveEl = null; micBtn = null;
+}
+/* ================= IELTS part 2 ================= */
+const IELTS = [
+  { t:'Describe a place you like to visit.', b:['where it is','what you do there','why you like it'] },
+  { t:'Describe a person who helped you.', b:['who this person is','how they helped you','how you felt'] },
+  { t:'Describe a book or film you enjoyed.', b:['what it was about','when you read or watched it','why you liked it'] },
+  { t:'Describe a skill you want to learn.', b:['what the skill is','why you want it','how you will learn it'] },
+  { t:'Describe your favourite meal.', b:['what it is','who cooks it','when you eat it'] },
+  { t:'Describe a time you were late.', b:['when it happened','why you were late','what happened next'] },
+  { t:'Describe a piece of technology you use every day.', b:['what it is','how you use it','why it is useful'] },
+  { t:'Describe a shop you often go to.', b:['where it is','what you buy there','why you like it'] },
+  { t:'Describe a holiday you remember.', b:['where you went','who you were with','what you did'] },
+  { t:'Describe something you are good at.', b:['what it is','how you learned it','why you enjoy it'] }
+];
+function ieltsCard(){ return IELTS[dayIdx() % IELTS.length]; }
+let I = { running:false, phase:'', left:0, timer:null, card:null };
+function ieltsCardHTML(c){
+  return `<div style="text-align:left;direction:ltr;background:rgba(20,29,74,.65);border:1px solid var(--line2);border-radius:16px;padding:18px 20px;margin-top:16px">
+    <div style="font-size:12px;font-weight:900;color:var(--gold);letter-spacing:.08em">IELTS SPEAKING · PART 2</div>
+    <div style="font-size:19px;font-weight:900;color:#fff;margin-top:8px;line-height:1.5">${esc(c.t)}</div>
+    <div style="font-size:13px;color:var(--dim);font-weight:800;margin-top:10px">You should say:</div>
+    <ul style="margin:6px 0 0 18px;padding:0;color:var(--soft);font-size:14px;font-weight:700;line-height:1.9">${c.b.map(x => '<li>' + esc(x) + '</li>').join('')}</ul>
+  </div>`;
+}
+function renderIelts(){
+  stopAll(); micUI(false);
+  I = { running:false, phase:'', left:0, timer:null, card:ieltsCard() };
+  app.innerHTML = `
+  <div class="wrap player">
+    <div class="pbar">
+      <button class="back" onclick="go('#home')">${ICON.arrowR} الرئيسية</button>
+      <div class="rail"><i class="now"></i></div>
+      <span class="scorepill">Part 2</span>
+    </div>
+    ${!SR ? `<div class="srnote">التقييم بالصوت محتاج ${NEED_BROWSER} — افتح الصفحة من ${NEED_BROWSER}.</div>` : ''}
+    <div class="panel" id="ieltsPanel">
+      <div class="step-kicker">آيلتس · Part 2</div>
+      <div class="step-title">دقيقة تحضير، وبعدها دقيقتين كلام</div>
+      ${ieltsCardHTML(I.card)}
+      <div class="controls">
+        <button class="btn btn-gold" onclick="ieltsStart()">${ICON.mic} ابدأ</button>
+        <button class="btn btn-ghost" onclick="ieltsOther()">كارت تاني</button>
+      </div>
+    </div>
+  </div>`;
+  liveEl = null; waveEl = null; micBtn = null;
+}
+function ieltsOther(){
+  const i = IELTS.indexOf(I.card);
+  I.card = IELTS[(i + 1) % IELTS.length];
+  renderIelts();
+}
+function ieltsStart(){
+  if(!SR){ noSR(); return; }
+  stopAll();
+  I.running = true; I.phase = 'prep'; I.left = 60;
+  const p = document.getElementById('ieltsPanel');
+  if(!p) return;
+  p.innerHTML = `
+    <div class="step-kicker">آيلتس · وقت التحضير</div>
+    <div style="text-align:center;margin:18px 0 4px"><div id="iLeft" style="font-size:62px;font-weight:900;color:var(--gold);line-height:1">٦٠</div>
+    <div style="font-size:13px;color:var(--dim);font-weight:800">ثانية تحضير · اقرا الكارت ورتّب أفكارك</div></div>
+    ${ieltsCardHTML(I.card)}
+    <div class="controls"><button class="btn btn-gold" onclick="ieltsSpeak()">ابدأ الكلام بدري ${ICON.next}</button></div>`;
+  clearInterval(I.timer);
+  I.timer = setInterval(() => {
+    I.left--;
+    const el = document.getElementById('iLeft'); if(el) el.textContent = ARD(Math.max(0, I.left));
+    if(I.left <= 0){ clearInterval(I.timer); if(I.phase === 'prep') ieltsSpeak(); }
+  }, 1000);
+}
+function ieltsSpeak(){
+  if(!I.running) return;
+  clearInterval(I.timer);
+  I.phase = 'speak'; I.left = 120; I.res = null;
+  const p = document.getElementById('ieltsPanel');
+  if(!p) return;
+  p.innerHTML = `
+    <div class="step-kicker">آيلتس · وقت الكلام</div>
+    <div style="text-align:center;margin:18px 0 4px"><div id="iLeft" style="font-size:62px;font-weight:900;color:var(--gold);line-height:1">١٢٠</div>
+    <div style="font-size:13px;color:var(--dim);font-weight:800">ثانية كلام · متوقفش</div></div>
+    ${ieltsCardHTML(I.card)}
+    <div class="live" id="live" style="min-height:54px;font-size:15px;color:var(--text)"></div>
+    <div class="controls"><button class="btn btn-ghost" onclick="ieltsStop()">وقّف بدري</button></div>`;
+  liveEl = document.getElementById('live'); waveEl = null; micBtn = null;
+  micUI(true);
+  I.timer = setInterval(() => {
+    I.left--;
+    const el = document.getElementById('iLeft'); if(el) el.textContent = ARD(Math.max(0, I.left));
+    if(I.left <= 0) ieltsStop();
+  }, 1000);
+  listenOnce(120000).then(o => { I.res = o; });
+}
+function ieltsStop(){
+  if(!I.running) return;
+  I.running = false; clearInterval(I.timer); micUI(false);
+  const o = I.res || { text:'', dur:120000 };
+  setTimeout(() => ieltsReport(o), 400);
+}
+function ieltsReport(o){
+  const words = (o.text || '').split(/\s+/).filter(Boolean);
+  const mins = Math.max(o.dur || 1000, 1000) / 60000;
+  const wpm = Math.round(words.length / mins);
+  const p = document.getElementById('ieltsPanel');
+  if(!p) return;
+  const mErr = recFailMsg(o);
+  let note;
+  if(!words.length) note = mErr || 'ماسمعناش كلام — قرّب الميك وجرّب تاني.';
+  else if(words.length < 60) note = 'كلامك قليل لدقيقتين — في الآيلتس محتاج تفاصيل وأمثلة تكمّل الوقت.';
+  else if(wpm < 90) note = 'سرعتك بطيئة شوية للآيلتس — ١١٠–١٤٠ كلمة في الدقيقة أحسن.';
+  else if(wpm > 170) note = 'سرعتك عالية — اهدى عشان الوضوح.';
+  else note = 'طول وسرعة مناسبين لـ Part 2 — كمّل بنفس الشكل.';
+  p.innerHTML = `
+    <div class="step-kicker">آيلتس · النتيجة</div>
+    <div class="step-title">${words.length ? 'خلصت الدقيقتين — دي الأرقام' : esc(note)}</div>
+    <div class="stats" style="margin-top:18px">
+      <div class="stat"><b>${ARD(words.length)}</b><span>كلمة</span></div>
+      <div class="stat"><b>${ARD(wpm)}</b><span>كلمة / دقيقة</span></div>
+      <div class="stat"><b>${ARD(Math.round((o.dur || 0) / 1000))}</b><span>ثانية كلام</span></div>
+    </div>
+    <div class="result" style="margin-top:16px;line-height:1.9">${esc(words.length ? note : '')}</div>
+    <div class="controls">
+      <button class="btn btn-gold" onclick="renderIelts()">كارت تاني ${ICON.next}</button>
+      <button class="btn btn-ghost" onclick="go('#home')">الرئيسية</button>
+    </div>`;
+}
 function route(){
   stopAll(); micUI(false);
   const h = location.hash || '#home';
@@ -1956,6 +2274,9 @@ function route(){
     if(sm){ renderSound(sm[1]); }
     else if(h === '#talk'){ renderTalk(); }
     else if(h === '#conv'){ renderConv(); }
+    else if(h.match(/^#conv\/[a-z0-9-]+$/)){ renderConv(h.slice(6)); }
+    else if(h === '#levels'){ renderLevels(); }
+    else if(h === '#ielts'){ renderIelts(); }
     else if(h === '#cert'){ renderCert(); }
     else if(h === '#units'){ renderUnits(); }
     else if(h.match(/^#unit\/[a-z0-9]+$/)){ renderUnit(h.slice(6)); }
@@ -1970,4 +2291,4 @@ loadIndex();
 try{ VOICE = pickVoice(); }catch(e){}
 </script>
 </body>
-</html>
+  </html>
