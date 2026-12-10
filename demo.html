@@ -113,6 +113,24 @@ h1 em{font-style:normal;background:linear-gradient(120deg,var(--gold) 0%,#FFE79A
 .lesson-card p{color:var(--soft);font-size:14px;font-weight:600}
 .lesson-card .meta{display:flex;gap:14px;margin-top:12px;flex-wrap:wrap;font-size:12px;font-weight:800;color:var(--dim)}
 .lesson-card .meta i{font-style:normal;color:var(--soft)}
+/* ---------- lessons list ---------- */
+.lessons{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.lcard{display:flex;align-items:center;gap:16px;border:1px solid var(--line);border-radius:22px;padding:18px 20px;
+  background:linear-gradient(175deg,rgba(22,31,80,.7),rgba(10,16,42,.72));cursor:pointer;transition:.22s}
+.lcard:hover{transform:translateY(-3px);border-color:rgba(255,201,60,.5)}
+.lcard .lno{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:19px;color:#0A1030;
+  background:linear-gradient(140deg,var(--gold),var(--gold2))}
+.lcard .ltxt{flex:1;min-width:0}
+.lcard .len{font-size:10.5px;font-weight:900;letter-spacing:1px;color:var(--dim);direction:ltr;text-align:right}
+.lcard h3{font-size:18px;font-weight:900;color:#fff;margin-top:2px}
+.lcard p{font-size:12.5px;font-weight:700;color:var(--soft);margin-top:2px}
+.lcard .lgo{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:rgba(255,201,60,.14);border:1px solid rgba(255,201,60,.3)}
+.lcard .lgo svg{width:16px;height:16px;fill:var(--gold)}
+.lcard.soon{opacity:.5;cursor:default;border-style:dashed}
+.lcard.soon:hover{transform:none;border-color:var(--line)}
+.lcard.soon.wide{grid-column:1 / -1}
+.lcard.soon .lno{background:rgba(255,255,255,.06);color:var(--dim);border:1px dashed var(--line2)}
+@media(max-width:760px){.lessons{grid-template-columns:1fr}}
 /* ---------- how it works ---------- */
 .steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .how{border:1px solid var(--line);border-radius:22px;padding:20px;background:rgba(14,21,55,.55)}
@@ -225,7 +243,7 @@ footer .free{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font
       <span class="bolt"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg></span>
       <b>Fast <i>Talk</i></b>
     </button>
-    <span class="chip"><i class="dot"></i> نسخة تجريبية · درس واحد</span>
+    <span class="chip"><i class="dot"></i> نسخة تجريبية · كلام الحياة A1</span>
   </div>
 </header>
 
@@ -244,32 +262,81 @@ footer .free{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font
    Fast Talk — demo build (interface + one working lesson)
    Content: Mr. Mahmoud Fouad · voice slices: assets/audio
    ========================================================= */
-const LESSON = {
-  id: "airport",
-  title: "في المطار",
-  en: "At the Airport",
-  level: "كلام الحياة · A1",
-  mins: 6,
-  words: [
-    { en:"flight",      ar:"رحلة طيران", ex:"The flight was on time.",        ix:5  },
-    { en:"luggage",     ar:"أمتعة",      ex:"My luggage is heavy.",           ix:6  },
-    { en:"directions",  ar:"اتجاهات",    ex:"Can you give me directions?",    ix:10 },
-    { en:"reservation", ar:"حجز",        ex:"I have a reservation for two.",  ix:21 }
-  ],
-  phrases: [
-    { en:"What time does the flight leave?",   ar:"الرحلة بتقوم الساعة كام؟",              ix:3  },
-    { en:"What is the best way to get there?", ar:"إيه أحسن طريقة أوصل بيها هناك؟",         ix:24 },
-    { en:"Could you speak more slowly, please?", ar:"ممكن تتكلم أهدى شوية، لو سمحت؟",     ix:8  },
-    { en:"I am sorry, I did not understand.",  ar:"آسف، أنا ما فهمتش.",                     ix:10 }
-  ],
-  role: [
-    { who:"app",  en:"Good morning. How can I help you?", ar:"صباح الخير، أقدر أساعدك إزاي؟", ix:null },
-    { who:"you",  en:"What time does the flight leave?",  ar:"الرحلة بتقوم الساعة كام؟",     ix:3    },
-    { who:"app",  en:"It leaves at nine fifteen. Do you have any luggage?", ar:"بتقوم ٩:١٥. عندك أمتعة؟", ix:null },
-    { who:"you",  en:"Yes, I have one bag, please.",      ar:"أيوه، عندي شنطة واحدة.",       ix:null }
-  ]
-};
-
+const LESSONS = [
+  {
+    id:"airport", title:"في المطار", en:"At the Airport", level:"كلام الحياة · A1", mins:6,
+    words:[
+      { en:"flight",      ar:"رحلة طيران", ex:"The flight was on time.",       ix:5  },
+      { en:"luggage",     ar:"أمتعة",      ex:"My luggage is heavy.",          ix:6  },
+      { en:"directions",  ar:"اتجاهات",    ex:"Can you give me directions?",   ix:10 },
+      { en:"reservation", ar:"حجز",        ex:"I have a reservation for two.", ix:21 }
+    ],
+    phrases:[
+      { en:"What time does the flight leave?",     ar:"الرحلة بتقوم الساعة كام؟",       ix:3  },
+      { en:"What is the best way to get there?",   ar:"إيه أحسن طريقة أوصل بيها هناك؟",  ix:24 },
+      { en:"Could you speak more slowly, please?", ar:"ممكن تتكلم أهدى شوية، لو سمحت؟", ix:8  },
+      { en:"I am sorry, I did not understand.",    ar:"آسف، أنا ما فهمتش.",             ix:10 }
+    ],
+    role:[
+      { who:"app", en:"Good morning. How can I help you?", ar:"صباح الخير، أقدر أساعدك إزاي؟", ix:null },
+      { who:"you", en:"What time does the flight leave?",  ar:"الرحلة بتقوم الساعة كام؟",      ix:3    },
+      { who:"app", en:"It leaves at nine fifteen. Do you have any luggage?", ar:"بتقوم ٩:١٥. عندك أمتعة؟", ix:null },
+      { who:"you", en:"Yes, I have one bag, please.",      ar:"أيوه، عندي شنطة واحدة.",        ix:null }
+    ]
+  },
+  {
+    id:"restaurant", title:"في المطعم", en:"At the Restaurant", level:"كلام الحياة · A1", mins:6,
+    words:[
+      { en:"bill",        ar:"فاتورة",     ex:"Can I have the bill, please?",  ix:13 },
+      { en:"delicious",   ar:"لذيذ",       ex:"The food was delicious.",       ix:12 },
+      { en:"reservation", ar:"حجز",        ex:"I have a reservation for two.", ix:21 },
+      { en:"queue",       ar:"طابور",      ex:"We waited in the queue for an hour.", ix:16 }
+    ],
+    phrases:[
+      { en:"Can I book a table for two?",          ar:"أقدر أحجز ترابيزة لاتنين؟",   ix:4  },
+      { en:"Could I have the menu, please?",       ar:"ممكن المنيو، لو سمحت؟",       ix:18 },
+      { en:"I would like a cup of coffee, please.", ar:"عايز فنجان قهوة، لو سمحت.",  ix:2  },
+      { en:"Do you accept credit cards?",          ar:"بتقبلوا فيزا؟",               ix:25 }
+    ],
+    role:[
+      { who:"app", en:"Good evening. Do you have a reservation?", ar:"مساء الخير. عندك حجز؟", ix:null },
+      { who:"you", en:"Can I book a table for two?",              ar:"أقدر أحجز ترابيزة لاتنين؟", ix:4 },
+      { who:"app", en:"Certainly. Anything to drink?",            ar:"أكيد. تشرب حاجة؟",      ix:null },
+      { who:"you", en:"I would like a cup of coffee, please.",    ar:"عايز فنجان قهوة، لو سمحت.", ix:2 }
+    ]
+  },
+  {
+    id:"shop", title:"في السوق", en:"At the Shop", level:"كلام الحياة · A1", mins:6,
+    words:[
+      { en:"price",    ar:"سعر",          ex:"What is the price of this watch?", ix:2  },
+      { en:"discount", ar:"خصم",          ex:"Is there a discount?",             ix:3  },
+      { en:"receipt",  ar:"إيصال",        ex:"Keep the receipt, please.",        ix:4  },
+      { en:"change",   ar:"باقي النقود",  ex:"Keep the change.",                 ix:17 }
+    ],
+    phrases:[
+      { en:"How much does this shirt cost?",  ar:"القميص ده بكام؟",           ix:1  },
+      { en:"I am just looking, thank you.",   ar:"أنا بتفرج بس، شكرًا.",        ix:17 },
+      { en:"Do you accept credit cards?",     ar:"بتقبلوا فيزا؟",              ix:25 },
+      { en:"Where can I find the pharmacy?",  ar:"ألاقي الصيدلية فين؟",        ix:19 }
+    ],
+    role:[
+      { who:"app", en:"Good morning. Can I help you?",            ar:"صباح الخير. أقدر أساعدك؟", ix:null },
+      { who:"you", en:"I am just looking, thank you.",            ar:"أنا بتفرج بس، شكرًا.",      ix:17 },
+      { who:"app", en:"Of course. Call me if you need anything.", ar:"طبعًا. ناديني لو احتجت حاجة.", ix:null },
+      { who:"you", en:"How much does this shirt cost?",           ar:"القميص ده بكام؟",          ix:1  }
+    ]
+  }
+];
+let CUR = LESSONS[0];
+function L(){ return CUR; }
+function openLesson(id){
+  const l = LESSONS.find(x => x.id === id);
+  if(!l) return;
+  CUR = l;
+  S.step = 0; S.pi = 0; S.wordScores = []; S.phraseScores = []; S.roleScores = [];
+  stopAll();
+  if(location.hash === '#lesson/' + id) route(); else location.hash = '#lesson/' + id;
+}
 const S = { step:0, wordScores:[], phraseScores:[], roleScores:[], busy:false };
 const app = document.getElementById('app');
 const $ = s => document.querySelector(s);
@@ -466,11 +533,11 @@ function home(){
   <div class="wrap">
     <section class="hero">
       <div>
-        <span class="tag"><i class="pulse"></i> نسخة تجريبية للمعاينة · درس واحد جاهز</span>
+        <span class="tag"><i class="pulse"></i> نسخة تجريبية · كلام الحياة A1</span>
         <h1>اتكلم إنجليزي<br>من <em>أول كلمة</em></h1>
         <p class="lede">Fast Talk بيسمعك وإنت بتتكلم، ويقيّم نطقك كلمة كلمة — <b>مجاني بالكامل</b>، من غير تحميل ومن غير اشتراك.</p>
         <div class="cta-row">
-          <button class="btn btn-gold" onclick="go('#lesson')">${ICON.play} ابدأ درس المطار</button>
+          <button class="btn btn-gold" onclick="openLesson('airport')">${ICON.play} ابدأ أول درس</button>
           <button class="btn btn-ghost" onclick="document.getElementById('tracks').scrollIntoView({behavior:'smooth'})">شوف المسارات ${ICON.arrow}</button>
         </div>
         <div class="stats">
@@ -512,15 +579,25 @@ function home(){
       </div>
     </section>
 
-    <section class="sec">
-      <div class="lesson-card">
-        <div>
-          <div class="k">الدرس التجريبي · ${LESSON.level}</div>
-          <h3>${LESSON.title} — <span>${LESSON.en}</span></h3>
-          <p>٤ كلمات + ٤ جُمل + حوار قصير، والتقييم بيحصل وإنت بتتكلم. خلّصه في ٦ دقايق.</p>
-          <div class="meta"><span><i>٤</i> كلمات</span><span><i>٤</i> جُمل</span><span><i>حوار</i> في المطار</span><span><i>≈ ٦</i> دقايق</span></div>
-        </div>
-        <button class="btn btn-gold" onclick="go('#lesson')">${ICON.play} ابدأ الدرس</button>
+    <section class="sec" id="lessons">
+      <div class="sec-head">
+        <div><h2>دروس <span>كلام الحياة</span></h2><p>كل درس ٦ دقايق: كلمات، جُمل، وحوار — والتقييم بيحصل وإنت بتتكلم</p></div>
+      </div>
+      <div class="lessons">
+        ${LESSONS.map((l, i) => `
+          <article class="lcard" onclick="openLesson('${l.id}')">
+            <div class="lno">${i + 1}</div>
+            <div class="ltxt">
+              <div class="len">${l.en} · ${l.level}</div>
+              <h3>${l.title}</h3>
+              <p>٤ كلمات · ٤ جُمل · حوار قصير</p>
+            </div>
+            <span class="lgo">${ICON.play}</span>
+          </article>`).join('')}
+        <article class="lcard soon wide">
+          <div class="lno">+</div>
+          <div class="ltxt"><div class="len">MORE LESSONS</div><h3>دروس جديدة</h3><p>بتتضاف على نفس الشكل — كلمات وجُمل وحوار وتقييم</p></div>
+        </article>
       </div>
     </section>
 
@@ -571,10 +648,10 @@ function player(){
 function stepWords(){
   const p = document.getElementById('panel');
   p.innerHTML = `
-    <div class="step-kicker">الخطوة ١ من ٣</div>
+    <div class="step-kicker">${L().title} · الخطوة ١ من ٣</div>
     <div class="step-title">كلمات الدرس — اسمع، وبعدين ردد كل كلمة</div>
     <div class="word-row" id="wordRow">
-      ${LESSON.words.map((w, i) => `
+      ${L().words.map((w, i) => `
         <div class="wordcard" data-i="${i}">
           <div class="en">${esc(w.en)}</div>
           <div class="ar">${esc(w.ar)}</div>
@@ -593,13 +670,13 @@ function stepWords(){
     </div>`;
   liveEl = document.getElementById('live'); waveEl = null; micBtn = null;
 }
-function wordPlay(i){ sayKey('everyday.words.' + LESSON.words[i].ix, LESSON.words[i].en, 0.8); }
-function wordEx(i){ sayKey('everyday.words.' + LESSON.words[i].ix + '.ex', LESSON.words[i].ex, 0.85); }
+function wordPlay(i){ sayKey('everyday.words.' + L().words[i].ix, L().words[i].en, 0.8); }
+function wordEx(i){ sayKey('everyday.words.' + L().words[i].ix + '.ex', L().words[i].ex, 0.85); }
 function wordMic(i){
   if(S.busy) return;
   if(!SR){ toast('التقييم بالصوت بيشتغل على كروم — افتح الصفحة من كروم'); return; }
   S.busy = true; stopAll(); setLive(''); micUI(true);
-  const w = LESSON.words[i];
+  const w = L().words[i];
   listenOnce(6000).then(r => {
     micUI(false); S.busy = false;
     if(!r.text){ toast('ماسمعتش حاجة — دوس تاني واتكلم أقرب للميك'); return; }
@@ -619,11 +696,11 @@ function nextStep(){
 }
 /* ---- step 2: phrases ---- */
 function stepPhrases(){
-  const ph = LESSON.phrases[S.pi];
+  const ph = L().phrases[S.pi];
   const p = document.getElementById('panel');
   p.innerHTML = `
-    <div class="step-kicker">الخطوة ٢ من ٣</div>
-    <div class="step-title">جملة ${S.pi + 1} من ${LESSON.phrases.length} — اسمعها وردّدها</div>
+    <div class="step-kicker">${L().title} · الخطوة ٢ من ٣</div>
+    <div class="step-title">جملة ${S.pi + 1} من ${L().phrases.length} — اسمعها وردّدها</div>
     <div class="sent" id="sent">${wordsHTML(ph.en, null)}</div>
     <div class="trans">${esc(ph.ar)}</div>
     <div class="wave-live" id="wv">${waveBars(22)}</div>
@@ -636,18 +713,18 @@ function stepPhrases(){
     <div class="controls">
       <button class="btn btn-ghost btn-sm" onclick="phraseSay(false)">${ICON.sound} اسمع</button>
       <button class="btn btn-ghost btn-sm" onclick="phraseSay(true)">${ICON.slow} بالبطيء</button>
-      <button class="btn btn-blue btn-sm" id="nextBtn" onclick="phraseNext()">${S.pi < LESSON.phrases.length - 1 ? 'الجملة اللي بعدها' : 'الحوار'} ${ICON.next}</button>
+      <button class="btn btn-blue btn-sm" id="nextBtn" onclick="phraseNext()">${S.pi < L().phrases.length - 1 ? 'الجملة اللي بعدها' : 'الحوار'} ${ICON.next}</button>
     </div>`;
   liveEl = document.getElementById('live');
   waveEl = document.getElementById('wv');
   micBtn = document.getElementById('micBtn');
   if(S.phraseScores[S.pi] !== undefined) showPhraseResult(S.phraseScores[S.pi], null);
 }
-function phraseSay(slow){ const ph = LESSON.phrases[S.pi]; say(ph.ix, ph.en, slow); }
+function phraseSay(slow){ const ph = L().phrases[S.pi]; say(ph.ix, ph.en, slow); }
 function phraseMic(){
   if(S.busy) return;
   if(!SR){ toast('التقييم بالصوت بيشتغل على كروم — افتح الصفحة من كروم'); return; }
-  const ph = LESSON.phrases[S.pi];
+  const ph = L().phrases[S.pi];
   S.busy = true; stopAll(); setLive(''); 
   const res = document.getElementById('res'); if(res) res.innerHTML = '';
   micUI(true);
@@ -662,7 +739,7 @@ function phraseMic(){
   });
 }
 function showPhraseResult(pct, hits, r){
-  const ph = LESSON.phrases[S.pi];
+  const ph = L().phrases[S.pi];
   const s = document.getElementById('sent');
   if(s) s.innerHTML = wordsHTML(ph.en, hits || norm(ph.en).split(' ').map(() => true), hits ? null : 'ok');
   const res = document.getElementById('res');
@@ -679,7 +756,7 @@ function showPhraseResult(pct, hits, r){
 }
 function phraseNext(){
   stopAll();
-  if(S.pi < LESSON.phrases.length - 1){ S.pi++; stepPhrases(); }
+  if(S.pi < L().phrases.length - 1){ S.pi++; stepPhrases(); }
   else nextStep();
 }
 
@@ -687,10 +764,10 @@ function phraseNext(){
 function stepRole(){
   const p = document.getElementById('panel');
   p.innerHTML = `
-    <div class="step-kicker">الخطوة ٣ من ٣</div>
+    <div class="step-kicker">${L().title} · الخطوة ٣ من ٣</div>
     <div class="step-title">حوار في المطار — التطبيق بيقول دوره، وإنت بتقول دورك</div>
     <div style="margin-top:20px" id="turns">
-      ${LESSON.role.map((t, i) => `
+      ${L().role.map((t, i) => `
         <div class="rev" style="align-items:flex-start;flex-direction:column;gap:6px;margin-bottom:10px">
           <div style="display:flex;align-items:center;gap:10px;width:100%">
             <span class="badge" style="flex:none;${t.who === 'app' ? '' : 'border-color:rgba(255,201,60,.5);color:#FFC93C'}">${t.who === 'app' ? 'التطبيق' : 'إنت'}</span>
@@ -713,13 +790,13 @@ function stepRole(){
   micBtn = null;
 }
 function roleSay(i){
-  const t = LESSON.role[i];
+  const t = L().role[i];
   say(t.ix, t.en, false);
 }
 function roleMic(i){
   if(S.busy) return;
   if(!SR){ toast('التقييم بالصوت بيشتغل على كروم — افتح الصفحة من كروم'); return; }
-  const t = LESSON.role[i];
+  const t = L().role[i];
   S.busy = true; stopAll(); setLive(''); micUI(true);
   listenOnce(9000).then(r => {
     micUI(false); S.busy = false;
@@ -738,12 +815,12 @@ function finish(){
   const total = avg(all);
   const tried = all.length > 0;
   const stars = total >= 85 ? 3 : total >= 65 ? 2 : total >= 40 ? 1 : 0;
-  const weak = LESSON.phrases.map((p, i) => ({ p, i, s: S.phraseScores[i] })).filter(x => x.s !== undefined && x.s < 80);
+  const weak = L().phrases.map((p, i) => ({ p, i, s: S.phraseScores[i] })).filter(x => x.s !== undefined && x.s < 80);
   app.innerHTML = `
   <div class="wrap player">
     <div class="panel" style="text-align:center">
       <div class="step-kicker">${tried ? 'خلصت الدرس' : 'نتيجة الدرس'}</div>
-      <div class="step-title">${LESSON.title} — ${LESSON.en}</div>
+      <div class="step-title">${L().title} — ${L().en}</div>
       ${tried ? `
       <div class="ring-wrap">
         <div class="ring">
@@ -760,7 +837,7 @@ function finish(){
       <div class="badges">
         ${tried ? `<span class="badge g">${'★'.repeat(stars) || '—'} ${stars ? stars + ' من ٣' : 'لسه'}</span>` : ''}
         <span class="badge">${all.length} محاولة</span>
-        <span class="badge">${LESSON.level}</span>
+        <span class="badge">${L().level}</span>
       </div>
       <div class="result" style="margin-top:14px">${tried ? verdict(total) : '<span class="mid">جرّب كلمة أو جملة الأول عشان يظهر تقييمك.</span>'}</div>
       ${weak.length ? `<div class="review-list" style="text-align:right">
@@ -770,6 +847,7 @@ function finish(){
       </div>` : ''}
       <div class="controls">
         <button class="btn btn-gold" onclick="restart()">أعيد الدرس ${ICON.play}</button>
+        ${nextLessonHTML()}
         <button class="btn btn-ghost" onclick="go('#home')">الرئيسية</button>
       </div>
       <p style="margin-top:18px;font-size:12.5px;color:#7C8CC0;font-weight:700">التقييم بيشتغل بمحرك تعرّف الكلام في كروم — صوتك ما بيتبعتش لأي سيرفر.</p>
@@ -780,6 +858,11 @@ function finish(){
     if(c) c.style.strokeDashoffset = String(534 - 534 * total / 100);
   });
 }
+function nextLessonHTML(){
+  const i = LESSONS.findIndex(x => x.id === L().id);
+  const n = LESSONS[i + 1];
+  return n ? `<button class="btn btn-blue" onclick="openLesson('${n.id}')">الدرس اللي بعده: ${n.title} ${ICON.next}</button>` : '';
+}
 function restart(){ S.step = 0; S.pi = 0; S.wordScores = []; S.phraseScores = []; S.roleScores = []; stopAll(); player(); }
 
 /* ---------------- routing ---------------- */
@@ -789,9 +872,11 @@ function go(hash){
 function route(){
   stopAll(); micUI(false);
   const h = location.hash || '#home';
-  const m = h.match(/^#lesson(?:\/(\d))?$/);
+  const m = h.match(/^#lesson(?:\/([a-z0-9-]+))?(?:\/(\d))?$/);
   if(m){
-    const st = m[1] ? Math.max(0, Math.min(3, parseInt(m[1], 10) - 1)) : 0;
+    const found = LESSONS.find(x => x.id === m[1]) || LESSONS[0];
+    CUR = found;
+    const st = m[2] ? Math.max(0, Math.min(3, parseInt(m[2], 10) - 1)) : 0;
     if(S.step !== st) S.step = st;
     player();
   } else { home(); }
