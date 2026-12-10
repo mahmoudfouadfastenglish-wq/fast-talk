@@ -325,6 +325,48 @@ const LESSONS = [
       { who:"app", en:"Of course. Call me if you need anything.", ar:"طبعًا. ناديني لو احتجت حاجة.", ix:null },
       { who:"you", en:"How much does this shirt cost?",           ar:"القميص ده بكام؟",          ix:1  }
     ]
+  },
+  {
+    id:"work", title:"في الشغل", en:"At Work", level:"كلام الحياة · A1", mins:6, scene:"حوار في الشغل",
+    words:[
+      { en:"salary",      ar:"راتب",   ex:"The salary is good.",                 ix:8  },
+      { en:"experience",  ar:"خبرة",   ex:"She has five years of experience.",   ix:7  },
+      { en:"appointment", ar:"موعد",   ex:"I have a doctor's appointment.",      ix:0  },
+      { en:"urgent",      ar:"عاجل",   ex:"It is an urgent matter.",             ix:22 }
+    ],
+    phrases:[
+      { en:"What do you do for a living?",              ar:"بتشتغل إيه؟",                        ix:9  },
+      { en:"The meeting has been moved to Monday.",     ar:"الاجتماع اتأجل للاتنين.",            ix:21 },
+      { en:"Could you send me the details by email?",   ar:"ممكن تبعتلي التفاصيل على الإيميل؟",  ix:22 },
+      { en:"I am afraid I will be a little late.",      ar:"للأسف هتأخر شوية.",                  ix:23 }
+    ],
+    role:[
+      { who:"app", en:"Good morning. Are you ready for the meeting?", ar:"صباح الخير. جاهز للاجتماع؟", ix:null },
+      { who:"you", en:"I am afraid I will be a little late.",          ar:"للأسف هتأخر شوية.",          ix:23 },
+      { who:"app", en:"No problem. It starts at ten.",                 ar:"مفيش مشكلة. بيبدأ الساعة ١٠.", ix:null },
+      { who:"you", en:"Could you send me the details by email?",       ar:"ممكن تبعتلي التفاصيل على الإيميل؟", ix:22 }
+    ]
+  },
+  {
+    id:"doctor", title:"عند الدكتور", en:"At the Doctor", level:"كلام الحياة · A1", mins:6, scene:"حوار في العيادة",
+    words:[
+      { en:"appointment", ar:"موعد",   ex:"I have a doctor's appointment.", ix:0  },
+      { en:"urgent",      ar:"عاجل",   ex:"It is an urgent matter.",        ix:22 },
+      { en:"available",   ar:"متاح",   ex:"Are you available tomorrow?",    ix:15 },
+      { en:"queue",       ar:"طابور",  ex:"We waited in the queue for an hour.", ix:16 }
+    ],
+    phrases:[
+      { en:"I have an appointment at three o'clock.", ar:"عندي موعد الساعة تلاتة.",            ix:6  },
+      { en:"Where is the nearest hospital?",          ar:"أقرب مستشفى فين؟",                    ix:7  },
+      { en:"Could you speak more slowly, please?",    ar:"ممكن تتكلم أهدى شوية، لو سمحت؟",      ix:8  },
+      { en:"I am sorry, I did not understand.",       ar:"آسف، أنا ما فهمتش.",                  ix:10 }
+    ],
+    role:[
+      { who:"app", en:"Good morning. Can I help you?",          ar:"صباح الخير. أقدر أساعدك؟",        ix:null },
+      { who:"you", en:"I have an appointment at three o'clock.", ar:"عندي موعد الساعة تلاتة.",        ix:6  },
+      { who:"app", en:"Sorry, the doctor is very busy today.",   ar:"آسف، الدكتور مشغول جدًا النهاردة.", ix:null },
+      { who:"you", en:"Could you speak more slowly, please?",    ar:"ممكن تتكلم أهدى شوية، لو سمحت؟",  ix:8  }
+    ]
   }
 ];
 let CUR = LESSONS[0];
