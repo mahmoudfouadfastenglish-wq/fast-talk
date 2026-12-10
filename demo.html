@@ -104,6 +104,8 @@ h1 em{font-style:normal;background:linear-gradient(120deg,var(--gold) 0%,#FFE79A
 .track .soon{display:inline-block;margin-top:12px;font-size:11px;font-weight:900;color:var(--dim);border:1px dashed var(--line2);border-radius:999px;padding:3px 11px}
 .track.open{border-color:rgba(255,201,60,.5);background:linear-gradient(175deg,rgba(48,40,14,.55),rgba(14,18,44,.8))}
 .track.open .soon{color:#0A1030;background:linear-gradient(135deg,var(--gold),var(--gold2));border:0}
+.track.open{cursor:pointer}
+.srnote{margin:14px 0 0;border:1px solid rgba(255,201,60,.35);background:rgba(255,201,60,.10);color:#FFE7A3;border-radius:14px;padding:10px 16px;font-size:13px;font-weight:800;text-align:center}
 /* ---------- lesson card (home) ---------- */
 .lesson-card{margin-top:22px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;border-radius:32px;padding:28px 30px;
   background:linear-gradient(120deg,rgba(84,104,232,.22),rgba(255,201,60,.12) 60%,rgba(16,24,62,.6));border:1px solid rgba(255,201,60,.32)}
@@ -174,7 +176,7 @@ h1 em{font-style:normal;background:linear-gradient(120deg,var(--gold) 0%,#FFE79A
 .wave-live{display:flex;align-items:center;justify-content:center;gap:3px;height:34px;margin-top:6px;opacity:0;transition:.2s}
 .wave-live.on{opacity:1}
 .wave-live i{width:4px;border-radius:9px;background:var(--gold);animation:bar .8s ease-in-out infinite alternate}
-.word-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.word-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:22px}
 .wordcard{border:1px solid var(--line);background:rgba(12,19,50,.75);border-radius:20px;padding:16px 14px;text-align:center;transition:.2s}
 .wordcard:hover{border-color:rgba(255,201,60,.45)}
 .wordcard .en{font-size:19px;font-weight:900;color:#fff;direction:ltr}
@@ -243,7 +245,7 @@ footer .free{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font
       <span class="bolt"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg></span>
       <b>Fast <i>Talk</i></b>
     </button>
-    <span class="chip"><i class="dot"></i> نسخة تجريبية · كلام الحياة A1</span>
+    <span class="chip"><i class="dot"></i> نسخة تجريبية · ١٦ درس جاهز</span>
   </div>
 </header>
 
@@ -431,8 +433,164 @@ const LESSONS = [
       { who:"app", en:"The traffic is very bad today.",        ar:"الازدحام شديد جدًا النهاردة.",     ix:null },
       { who:"you", en:"I am afraid I will be a little late.",  ar:"للأسف هتأخر شوية.",                ix:23 }
     ]
+  },
+  {
+    id:"firstday", title:"أول يوم في المدرسة", en:"First Day at School", level:"طلاب المدارس · A1–A2", mins:6, track:"school", scene:"حوار أول يوم",
+    words:[
+      { en:"subject", ar:"مادة", ex:"English is my favourite subject.", ix:0 },
+      { en:"timetable", ar:"جدول الحصص", ex:"Our timetable changes every week.", ix:16 },
+      { en:"uniform", ar:"زي مدرسي", ex:"We wear a uniform at school.", ix:20 }
+    ],
+    phrases:[
+      { en:"What is your favourite subject?", ar:"إيه المادة اللي بتحبها أكتر؟", ix:0 },
+      { en:"My school starts at eight o'clock.", ar:"مدرستي بتبدأ الساعة ٨.", ix:6 },
+      { en:"Our classroom is big and clean.", ar:"فصلنا كبير ونضيف.", ix:2 },
+      { en:"Our class has thirty students.", ar:"فصلنا فيه ٣٠ طالب.", ix:17 }
+    ],
+    role:[
+      { who:"app", en:"Good morning. Are you new here?", ar:"صباح الخير. إنت جديد هنا؟", ix:null },
+      { who:"you", en:"Yes. Today is my first day.", ar:"أيوه. النهارده أول يوم ليا.", ix:null },
+      { who:"app", en:"Welcome. Your classroom is on the first floor.", ar:"أهلاً بيك. فصلك في الدور الأول.", ix:null },
+      { who:"you", en:"Thank you. What time does the school start?", ar:"شكرًا. المدرسة بتبدأ الساعة كام؟", ix:null }
+    ]
+  },
+  {
+    id:"inclass", title:"في الفصل", en:"In Class", level:"طلاب المدارس · A1–A2", mins:6, track:"school", scene:"حوار في الفصل",
+    words:[
+      { en:"homework", ar:"واجب", ex:"I finish my homework early.", ix:1 },
+      { en:"mistake", ar:"خطأ", ex:"We learn from our mistakes.", ix:7 },
+      { en:"borrow", ar:"يستعير", ex:"Can I borrow your pen?", ix:19 }
+    ],
+    phrases:[
+      { en:"Please open your books to page ten.", ar:"افتحوا الكتب على صفحة ١٠، لو سمحت.", ix:10 },
+      { en:"The teacher writes on the board.", ar:"المدرّس بيكتب على السبورة.", ix:8 },
+      { en:"May I go to the board, please?", ar:"ممكن أروح للسبورة، لو سمحت؟", ix:16 },
+      { en:"Can I borrow your dictionary?", ar:"ممكن أستعير القاموس بتاعك؟", ix:27 }
+    ],
+    role:[
+      { who:"app", en:"Please open your books to page ten.", ar:"افتحوا الكتب على صفحة ١٠، لو سمحت.", ix:null },
+      { who:"you", en:"May I go to the board, please?", ar:"ممكن أروح للسبورة، لو سمحت؟", ix:null },
+      { who:"app", en:"Yes, come to the front and write the answer.", ar:"أيوه، تعالى قدام واكتب الإجابة.", ix:null },
+      { who:"you", en:"Can I borrow a pen? I forgot mine.", ar:"ممكن أستعير قلم؟ نسيت قلمي.", ix:null }
+    ]
+  },
+  {
+    id:"exams", title:"الامتحانات والمراجعة", en:"Exams and Revision", level:"طلاب المدارس · A1–A2", mins:6, track:"school", scene:"حوار قبل الامتحان",
+    words:[
+      { en:"exam", ar:"امتحان", ex:"The exam is on Sunday.", ix:4 },
+      { en:"revise", ar:"يراجع", ex:"I revise my notes before exams.", ix:18 },
+      { en:"practise", ar:"يتدرب", ex:"Practise speaking every day.", ix:6 }
+    ],
+    phrases:[
+      { en:"We have a test next week.", ar:"عندنا امتحان الأسبوع الجاي.", ix:4 },
+      { en:"I revise my lessons before bed.", ar:"براجع دروسي قبل ما أنام.", ix:22 },
+      { en:"The exam results were excellent.", ar:"نتيجة الامتحان كانت ممتازة.", ix:25 },
+      { en:"Can you help me with my homework?", ar:"ممكن تساعدني في الواجب؟", ix:5 }
+    ],
+    role:[
+      { who:"app", en:"We have a test next week. Are you ready?", ar:"عندنا امتحان الأسبوع الجاي. إنت جاهز؟", ix:null },
+      { who:"you", en:"Not yet. I revise my lessons every night.", ar:"لسه. أنا براجع دروسي كل ليلة.", ix:null },
+      { who:"app", en:"Good. Practise the new words too.", ar:"كويس. اتدرب على الكلمات الجديدة كمان.", ix:null },
+      { who:"you", en:"I will. I want excellent results.", ar:"هعمل كده. أنا عايز نتيجة ممتازة.", ix:null }
+    ]
+  },
+  {
+    id:"library", title:"المكتبة والقراءة", en:"The Library and Reading", level:"طلاب المدارس · A1–A2", mins:6, track:"school", scene:"حوار في المكتبة",
+    words:[
+      { en:"library", ar:"مكتبة", ex:"The library is quiet.", ix:2 },
+      { en:"hobby", ar:"هواية", ex:"Reading is my hobby.", ix:10 },
+      { en:"describe", ar:"يصف", ex:"Describe your best friend.", ix:9 }
+    ],
+    phrases:[
+      { en:"The library has many books.", ar:"المكتبة فيها كتب كتير.", ix:3 },
+      { en:"I am good at reading.", ar:"أنا كويس في القراءة.", ix:11 },
+      { en:"Learning English is fun.", ar:"تعلّم الإنجليزي ممتع.", ix:15 },
+      { en:"We learn a lot from group work.", ar:"بنستفيد كتير من الشغل الجماعي.", ix:26 }
+    ],
+    role:[
+      { who:"app", en:"Do you like reading?", ar:"بتحب القراءة؟", ix:null },
+      { who:"you", en:"Yes, reading is my favourite hobby.", ar:"أيوه، القراءة هوايتي المفضلة.", ix:null },
+      { who:"app", en:"What kind of books do you read?", ar:"بتقرأ نوع كتب إيه؟", ix:null },
+      { who:"you", en:"Short stories. I am good at reading English now.", ar:"قصص قصيرة. بقيت كويس في قراءة الإنجليزي.", ix:null }
+    ]
+  },
+  {
+    id:"sport", title:"الرياضة والأنشطة", en:"Sport and Activities", level:"طلاب المدارس · A1–A2", mins:6, track:"school", scene:"حوار عن مباراة",
+    words:[
+      { en:"playground", ar:"ملعب", ex:"We play in the playground.", ix:3 },
+      { en:"competition", ar:"مسابقة", ex:"She won the reading competition.", ix:21 },
+      { en:"score", ar:"يحرز", ex:"Our team scored three goals.", ix:22 }
+    ],
+    phrases:[
+      { en:"We play football in the playground.", ar:"بنلعب كورة في الملعب.", ix:9 },
+      { en:"Our team won the match yesterday.", ar:"فريقنا كسب الماتش امبارح.", ix:23 },
+      { en:"The school trip was amazing.", ar:"الرحلة المدرسية كانت رائعة.", ix:13 }
+    ],
+    role:[
+      { who:"app", en:"Did you play football yesterday?", ar:"لعبتوا كورة امبارح؟", ix:null },
+      { who:"you", en:"Yes, we played in the playground.", ar:"أيوه، لعبنا في الملعب.", ix:null },
+      { who:"app", en:"Who won the match?", ar:"مين كسب الماتش؟", ix:null },
+      { who:"you", en:"Our team won. It was a great day.", ar:"فريقنا كسب. كان يوم جميل.", ix:null }
+    ]
+  },
+  {
+    id:"future", title:"المستقبل والوظائف", en:"The Future and Jobs", level:"طلاب المدارس · A1–A2", mins:6, track:"school", scene:"حوار عن المستقبل",
+    words:[
+      { en:"future", ar:"مستقبل", ex:"English is important for my future.", ix:11 },
+      { en:"technology", ar:"تقنية", ex:"Technology helps students learn.", ix:14 },
+      { en:"clever", ar:"ذكي", ex:"She is a clever student.", ix:5 }
+    ],
+    phrases:[
+      { en:"I want to be a doctor one day.", ar:"عايز أبقى دكتور يوم من الأيام.", ix:14 },
+      { en:"I like maths and science.", ar:"بحب الرياضيات والعلوم.", ix:7 },
+      { en:"She always arrives on time.", ar:"هي دايمًا بتوصل في الميعاد.", ix:24 }
+    ],
+    role:[
+      { who:"app", en:"What do you want to be in the future?", ar:"عايز تبقى إيه في المستقبل؟", ix:null },
+      { who:"you", en:"I want to be a doctor one day.", ar:"عايز أبقى دكتور يوم من الأيام.", ix:null },
+      { who:"app", en:"Then you must study science and English.", ar:"يبقى لازم تدرس علوم وإنجليزي كويس.", ix:null },
+      { who:"you", en:"I know. I like maths and science.", ar:"عارف. أنا بحب الرياضيات والعلوم.", ix:null }
+    ]
+  },
+  {
+    id:"teachers", title:"المدرّسون والقواعد", en:"Teachers and School Rules", level:"طلاب المدارس · A1–A2", mins:6, track:"school", scene:"حوار مع المدرّس",
+    words:[
+      { en:"absent", ar:"غائب", ex:"Two students were absent yesterday.", ix:17 },
+      { en:"promise", ar:"وعد", ex:"I promise to study hard.", ix:8 },
+      { en:"paragraph", ar:"فقرة", ex:"Write a short paragraph about your hobby.", ix:23 }
+    ],
+    phrases:[
+      { en:"We must respect our teachers.", ar:"لازم نحترم مدرّسينا.", ix:20 },
+      { en:"The bell rings at half past seven.", ar:"الجرس بيرن الساعة ٧:٣٠.", ix:19 },
+      { en:"I forgot my pencil case at home.", ar:"نسيت مقلمة الأقلام في البيت.", ix:18 }
+    ],
+    role:[
+      { who:"app", en:"Two students were absent yesterday. Where were you?", ar:"طالبين كانوا غايبين امبارح. إنت كنت فين؟", ix:null },
+      { who:"you", en:"I am sorry. I was at the doctor.", ar:"أنا آسف. كنت عند الدكتور.", ix:null },
+      { who:"app", en:"All right. Please bring a note tomorrow.", ar:"ماشي. هات معاك ورقة بكرة.", ix:null },
+      { who:"you", en:"I promise. It will not happen again.", ar:"أوعدك. مش هيتكرر تاني.", ix:null }
+    ]
+  },
+  {
+    id:"environment", title:"البيئة والرأي", en:"The Environment and Opinions", level:"طلاب المدارس · A1–A2", mins:6, track:"school", scene:"حوار عن البيئة",
+    words:[
+      { en:"environment", ar:"بيئة", ex:"We must keep the environment clean.", ix:12 },
+      { en:"pollution", ar:"تلوث", ex:"Cars cause air pollution.", ix:13 },
+      { en:"opinion", ar:"رأي", ex:"What is your opinion?", ix:15 }
+    ],
+    phrases:[
+      { en:"Our headmaster is very kind.", ar:"المدير بتاعنا طيب جدًا.", ix:12 },
+      { en:"Geography is easier than history.", ar:"الجغرافيا أسهل من التاريخ.", ix:21 },
+      { en:"I study English every day.", ar:"بذاكر إنجليزي كل يوم.", ix:1 }
+    ],
+    role:[
+      { who:"app", en:"What is your opinion about our city?", ar:"إيه رأيك في مدينتنا؟", ix:null },
+      { who:"you", en:"I think pollution is a big problem.", ar:"أنا شايف إن التلوث مشكلة كبيرة.", ix:null },
+      { who:"app", en:"What can we do about it?", ar:"نعمل إيه في الموضوع ده؟", ix:null },
+      { who:"you", en:"We must keep our school and our street clean.", ar:"لازم نحافظ على مدرستنا وشارعنا نضيف.", ix:null }
+    ]
   }
-];
+];;
 let CUR = LESSONS[0];
 function L(){ return CUR; }
 function openLesson(id){
@@ -528,14 +686,19 @@ function speak(text, rate){
   });
 }
 if('speechSynthesis' in window){ try{ speechSynthesis.onvoiceschanged = () => { VOICE = pickVoice(); }; }catch(e){} }
+const TRK = () => (L() && L().track) || 'everyday';
 function say(ix, text, slow){
   stopAll();
   if(ix === null || ix === undefined) return speak(text, slow ? 0.6 : 0.82);
-  if(slow) return playSlice('everyday.repeat.' + ix + '.slow').then(ok => ok ? 0 : playSlice('everyday.repeat.' + ix, 0.62).then(o2 => o2 ? 0 : speak(text, 0.55)));
-  return playSlice('everyday.repeat.' + ix).then(ok => ok ? 0 : speak(text, 0.82));
+  const t = TRK();
+  if(slow) return playSlice(t + '.repeat.' + ix + '.slow').then(ok => ok ? 0 : playSlice(t + '.repeat.' + ix, 0.62).then(o2 => o2 ? 0 : speak(text, 0.55)));
+  return playSlice(t + '.repeat.' + ix).then(ok => ok ? 0 : speak(text, 0.82));
 }
 /* ---------------- speech recognition + mic recording ---------------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const NEED_BROWSER = IS_IOS ? 'سفاري' : 'كروم';
+function noSR(){ toast('افتح الصفحة من ' + NEED_BROWSER + ' عشان تقييم النطق يشتغل'); }
 let lastAudioUrl = null, liveEl = null, waveEl = null, micBtn = null;
 function setLive(txt){ if(liveEl) liveEl.textContent = txt || ''; }
 function micUI(on){
@@ -630,16 +793,29 @@ function waveBars(n){
 }
 const TRACKS = [
   { ico:'<path d="M12 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 12c4.4 0 8 2.2 8 5v3H4v-3c0-2.8 3.6-5 8-5z"/>', name:'الصغار', en:'KIDS', d:'حروف وأصوات وكلمات أولى بالترديد واللعب.', open:false },
-  { ico:'<path d="M4 5h16v2H4zm0 6h16v2H4zm0 6h10v2H4z"/>', name:'طلاب المدارس', en:'SCHOOL', d:'محادثات وكلمات ومواقف لكل صف.', open:false },
-  { ico:'<path d="M12 2 2 8l10 6 10-6-10-6zm0 14L4 11.2V16l8 5 8-5v-4.8L12 16z"/>', name:'كلام الحياة', en:'EVERYDAY · A1–C1', d:'سفر، شغل، سوق، مقابلات — كلام تستخدمه كل يوم.', open:true },
+  { ico:'<path d="M4 5h16v2H4zm0 6h16v2H4zm0 6h10v2H4z"/>', name:'طلاب المدارس', en:'SCHOOL', d:'محادثات وكلمات ومواقف لكل صف.', open:true, go:'school' },
+  { ico:'<path d="M12 2 2 8l10 6 10-6-10-6zm0 14L4 11.2V16l8 5 8-5v-4.8L12 16z"/>', name:'كلام الحياة', en:'EVERYDAY · A1–C1', d:'سفر، شغل، سوق، مقابلات — كلام تستخدمه كل يوم.', open:true, go:'lessons' },
   { ico:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2c1.7 0 3.3 2.9 3.8 7H8.2C8.7 6.9 10.3 4 12 4zM4.3 11h2.5c.1-2.2.5-4.2 1.2-5.7A8 8 0 0 0 4.3 11zm0 2a8 8 0 0 0 3.7 5.7c-.7-1.5-1.1-3.5-1.2-5.7H4.3zM11 19.9c-1-1.2-1.7-3.4-1.9-6.9h1.9v6.9z"/>', name:'آيلتس', en:'IELTS · UP TO BAND 9', d:'Part 2 cue cards وتقييم فوري بنفس شكل الامتحان.', open:false }
 ];
+const ARD = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+function lessonCards(track){
+  return LESSONS.filter(l => (l.track || 'everyday') === track).map((l, i) => `
+    <article class="lcard" onclick="openLesson('${l.id}')">
+      <div class="lno">${ARD(i + 1)}</div>
+      <div class="ltxt">
+        <div class="len">${l.en} · ${l.level}</div>
+        <h3>${l.title}</h3>
+        <p>${ARD(l.words.length)} كلمات · ${ARD(l.phrases.length)} جُمل · حوار قصير</p>
+      </div>
+      <span class="lgo">${ICON.play}</span>
+    </article>`).join('');
+}
 function home(){
   app.innerHTML = `
   <div class="wrap">
     <section class="hero">
       <div>
-        <span class="tag"><i class="pulse"></i> نسخة تجريبية · كلام الحياة A1</span>
+        <span class="tag"><i class="pulse"></i> نسخة تجريبية · مسارين جاهزين</span>
         <h1>اتكلم إنجليزي<br>من <em>أول كلمة</em></h1>
         <p class="lede">Fast Talk بيسمعك وإنت بتتكلم، ويقيّم نطقك كلمة كلمة — <b>مجاني بالكامل</b>، من غير تحميل ومن غير اشتراك.</p>
         <div class="cta-row">
@@ -648,7 +824,7 @@ function home(){
         </div>
         <div class="stats">
           <div class="stat"><b>٤</b><span>مسارات · من الصغار للآيلتس</span></div>
-          <div class="stat"><b>٧</b><span>طرق تدريب بالصوت</span></div>
+          <div class="stat"><b>١٦</b><span>درس جاهز دلوقتي</span></div>
           <div class="stat"><b>مجاني</b><span>من غير اشتراك ولا إعلانات</span></div>
         </div>
       </div>
@@ -675,12 +851,12 @@ function home(){
       </div>
       <div class="tracks">
         ${TRACKS.map(t => `
-          <article class="track ${t.open ? 'open gold' : ''}">
+          <article class="track ${t.open ? 'open gold' : ''}" ${t.go ? `onclick="document.getElementById('${t.go}').scrollIntoView({behavior:'smooth'})"` : ''}>
             <div class="ico"><svg viewBox="0 0 24 24">${t.ico}</svg></div>
             <div class="en">${t.en}</div>
             <h3>${t.name}</h3>
             <p>${t.d}</p>
-            <span class="soon">${t.open ? 'الدرس الأول جاهز' : 'قريبًا'}</span>
+            <span class="soon">${t.open ? (t.en.indexOf('EVERYDAY') === 0 ? '٨ دروس جاهزة' : '٨ دروس جاهزة') : 'قريبًا'}</span>
           </article>`).join('')}
       </div>
     </section>
@@ -689,17 +865,15 @@ function home(){
       <div class="sec-head">
         <div><h2>دروس <span>كلام الحياة</span></h2><p>كل درس ٦ دقايق: كلمات، جُمل، وحوار — والتقييم بيحصل وإنت بتتكلم</p></div>
       </div>
+      <div class="lessons">${lessonCards('everyday')}</div>
+    </section>
+
+    <section class="sec" id="school">
+      <div class="sec-head">
+        <div><h2>دروس <span>طلاب المدارس</span></h2><p>نفس الشكل بالظبط: كلمات، جُمل، وحوار — من أول يوم لحد الامتحانات والمستقبل</p></div>
+      </div>
       <div class="lessons">
-        ${LESSONS.map((l, i) => `
-          <article class="lcard" onclick="openLesson('${l.id}')">
-            <div class="lno">${i + 1}</div>
-            <div class="ltxt">
-              <div class="len">${l.en} · ${l.level}</div>
-              <h3>${l.title}</h3>
-              <p>٤ كلمات · ٤ جُمل · حوار قصير</p>
-            </div>
-            <span class="lgo">${ICON.play}</span>
-          </article>`).join('')}
+        ${lessonCards('school')}
         <article class="lcard soon wide">
           <div class="lno">+</div>
           <div class="ltxt"><div class="len">MORE LESSONS</div><h3>دروس جديدة</h3><p>بتتضاف على نفس الشكل — كلمات وجُمل وحوار وتقييم</p></div>
@@ -743,6 +917,7 @@ function player(){
       <div class="rail">${railHTML()}</div>
       <span class="scorepill">★ ${done ? done + '%' : '—'}</span>
     </div>
+    ${!SR ? `<div class="srnote">تقييم النطق مش شغال في المتصفح ده — افتح الصفحة من ${NEED_BROWSER} عشان تسمع تقييمك.</div>` : ''}
     <div class="panel" id="panel"></div>
   </div>`;
   if(S.step === 0) stepWords();
@@ -776,11 +951,11 @@ function stepWords(){
     </div>`;
   liveEl = document.getElementById('live'); waveEl = null; micBtn = null;
 }
-function wordPlay(i){ sayKey('everyday.words.' + L().words[i].ix, L().words[i].en, 0.8); }
-function wordEx(i){ sayKey('everyday.words.' + L().words[i].ix + '.ex', L().words[i].ex, 0.85); }
+function wordPlay(i){ sayKey(TRK() + '.words.' + L().words[i].ix, L().words[i].en, 0.8); }
+function wordEx(i){ sayKey(TRK() + '.words.' + L().words[i].ix + '.ex', L().words[i].ex, 0.85); }
 function wordMic(i){
   if(S.busy) return;
-  if(!SR){ toast('التقييم بالصوت بيشتغل على كروم — افتح الصفحة من كروم'); return; }
+  if(!SR){ noSR(); return; }
   S.busy = true; stopAll(); setLive(''); micUI(true);
   const w = L().words[i];
   listenOnce(6000).then(r => {
@@ -829,7 +1004,7 @@ function stepPhrases(){
 function phraseSay(slow){ const ph = L().phrases[S.pi]; say(ph.ix, ph.en, slow); }
 function phraseMic(){
   if(S.busy) return;
-  if(!SR){ toast('التقييم بالصوت بيشتغل على كروم — افتح الصفحة من كروم'); return; }
+  if(!SR){ noSR(); return; }
   const ph = L().phrases[S.pi];
   S.busy = true; stopAll(); setLive(''); 
   const res = document.getElementById('res'); if(res) res.innerHTML = '';
@@ -901,7 +1076,7 @@ function roleSay(i){
 }
 function roleMic(i){
   if(S.busy) return;
-  if(!SR){ toast('التقييم بالصوت بيشتغل على كروم — افتح الصفحة من كروم'); return; }
+  if(!SR){ noSR(); return; }
   const t = L().role[i];
   S.busy = true; stopAll(); setLive(''); micUI(true);
   listenOnce(9000).then(r => {
