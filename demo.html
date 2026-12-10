@@ -881,6 +881,22 @@ function home(){
       </div>
     </section>
 
+    <section class="sec" id="sounds">
+      <div class="sec-head">
+        <div><h2>معمل <span>الأصوات</span></h2><p>أربع أصوات بتغلبنا في الإنجليزي — سجّل الكلمة والتطبيق يقولك الصوت الغلط فين</p></div>
+      </div>
+      <div class="tracks">
+        ${SOUNDS.map(s => `
+          <article class="track open gold" onclick="go('#sound/${s.id}')">
+            <div class="ico" style="font-size:19px;font-weight:900;color:var(--gold)">${s.letter}</div>
+            <div class="en">${s.en}</div>
+            <h3>${s.title}</h3>
+            <p>${s.short}</p>
+            <span class="soon">${ARD(s.words.length)} كلمات</span>
+          </article>`).join('')}
+      </div>
+    </section>
+
     <section class="sec">
       <div class="sec-head"><div><h2>إزاي <span>بيشتغل</span></h2><p>تلات خطوات في كل جملة</p></div></div>
       <div class="steps3">
@@ -1150,6 +1166,128 @@ function restart(){ S.step = 0; S.pi = 0; S.wordScores = []; S.phraseScores = []
 function go(hash){
   if(location.hash === hash){ route(); } else { location.hash = hash; }
 }
+const SOUNDS = [
+  { id:"th", en:"TH", letter:"th", title:"الصوت th", short:"think · three · mother", how:"طرف لسانك بين السنان العلوية والسفلية واطلع نفس. لو حسيت بنسمة على إيدك يبقى صح — مش «س» ومش «ت».", pat:"th",
+    words:[
+      { en:"think", ar:"يفكر", wrong:"sink", tip:"لسانك بين السنان مع نفس بدون صوت — مش «سينك»." },
+      { en:"three", ar:"تلاتة", wrong:"tree", tip:"الـth في الأول: لسانك بين السنان — مش «تري»." },
+      { en:"thank", ar:"يشكر", wrong:"tank", tip:"نفس خفيف من بين السنان — مش «تانك»." },
+      { en:"mother", ar:"أم", wrong:"mudder", tip:"الـth هنا بصوت من الزور (ذ) — مش «د»." },
+      { en:"bath", ar:"بانيو / حمّام", wrong:"bas", tip:"في آخر الكلمة: لسانك بين السنان — مش «باس»." },
+      { en:"healthy", ar:"صحّي", wrong:"helfy", tip:"الـth في النص — مش «f»." }
+    ] },
+  { id:"r", en:"R", letter:"r", title:"الصوت r", short:"red · right · car", how:"لسانك بيرتفع لجوه من غير ما يلم سقف الحلق، والشفتين مستديرة شوية. لو لمست سقف الحلق هتطلع «ل».", pat:"r",
+    words:[
+      { en:"red", ar:"أحمر", wrong:"led", tip:"لف لسانك لجوه — مش «ليد»." },
+      { en:"right", ar:"صح / يمين", wrong:"light", tip:"الـr مش ل: لف لسانك لجوه من غير لمس." },
+      { en:"road", ar:"طريق", wrong:"load", tip:"ابدأ بالـr والشفتين مستديرة شوية — مش «لود»." },
+      { en:"bring", ar:"يجيب", wrong:"bling", tip:"الـr بعد الـb: لف لسانك لجوه — مش ل." },
+      { en:"car", ar:"عربية", wrong:"cah", tip:"في الآخر الـr خفيفة بس موجودة — مش «كا»." },
+      { en:"pray", ar:"يدعي / يصلي", wrong:"play", tip:"الـr مش ل." }
+    ] },
+  { id:"v", en:"V", letter:"v", title:"الصوت v", short:"very · five · love", how:"سنانك العلوي بيلم شفتك السفلى وبيطلع صوت من الزور. لو مفيش لمس هتطلع «و»، ولو مفيش صوت هتطلع «ف».", pat:"v",
+    words:[
+      { en:"very", ar:"جدًا", wrong:"wery", tip:"سنانك على شفتك السفلى — مش «و»." },
+      { en:"five", ar:"خمسة", wrong:"fife", tip:"الـv في الآخر بصوت — مش f." },
+      { en:"van", ar:"عربية نقل", wrong:"ban", tip:"الـv مش ب: سنانك على شفتك." },
+      { en:"love", ar:"حب", wrong:"lof", tip:"في الآخر: سنانك على شفتك السفلى." },
+      { en:"seven", ar:"سبعة", wrong:"sefen", tip:"الـv في النص — سنانك على شفتك." },
+      { en:"save", ar:"يوفّر / يسجّل", wrong:"safe", tip:"الـv بصوت من الزور، الـf من غير صوت." }
+    ] },
+  { id:"p", en:"P", letter:"p", title:"الصوت p", short:"pen · happy · stop", how:"اقفل شفتيك وبعدين افتحهم بنفس خفيف من غير صوت من الزور. لو حسيت بحركة في زورك يبقى طلعت «ب».", pat:"p",
+    words:[
+      { en:"pen", ar:"قلم", wrong:"ben", tip:"اقفل شفتيك واطلع نفس — مش «بن»." },
+      { en:"park", ar:"حديقة / يركن", wrong:"bark", tip:"الـp من غير صوت — مش b." },
+      { en:"happy", ar:"مبسوط", wrong:"habby", tip:"الـp في النص: اقفل شفتيك." },
+      { en:"stop", ar:"يقف", wrong:"stob", tip:"في الآخر نفس خفيف — مش b." },
+      { en:"pay", ar:"يدفع", wrong:"bay", tip:"الـp نفس خفيف من الشفتين." },
+      { en:"apple", ar:"تفاحة", wrong:"abble", tip:"الـp في النص." }
+    ] }
+];
+
+let SNDOK = {}, CS = null;
+function sndFind(id){ return SOUNDS.find(x => x.id === id) || SOUNDS[0]; }
+function hlSound(w, s){
+  const e = esc(w);
+  try{ return e.replace(new RegExp('(' + s.pat + ')', 'gi'), '<em style="color:var(--gold);font-style:normal">$1</em>'); }
+  catch(_){ return e; }
+}
+function checkSound(w, heard){
+  const clean = t => String(t || '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const h = clean(heard), target = w.en.toLowerCase();
+  if(!h) return { st:'none' };
+  const toks = h.split(' ');
+  if(toks.indexOf(target) >= 0 || h.indexOf(target) >= 0) return { st:'ok' };
+  if(w.wrong && h.indexOf(w.wrong) >= 0) return { st:'sub', got:w.wrong };
+  const sc = score(target, h);
+  if(sc.pct >= 80) return { st:'ok' };
+  return { st:'miss', pct:sc.pct };
+}
+function sndPlay(id, i){ const s = sndFind(id); speak(s.words[i].en, 0.7); }
+function sndMic(id, i){
+  if(S.busy) return;
+  if(!SR){ noSR(); return; }
+  const s = sndFind(id), w = s.words[i];
+  S.busy = true; stopAll(); micUI(true); setLive('بتسمعك… اتكلم دلوقتي');
+  listenOnce(7000).then(r => {
+    micUI(false); S.busy = false; setLive('');
+    const el = document.getElementById('sfb' + i);
+    const res = checkSound(w, r.text);
+    if(res.st === 'ok'){
+      SNDOK[s.id + i] = true;
+      if(el) el.innerHTML = '<span style="color:#7DE38B">✓ الصوت طلع صح</span>';
+      toast('الصوت طلع صح ✓');
+    } else if(res.st === 'sub'){
+      if(el) el.innerHTML = 'سمعت «' + esc(res.got) + '» — ' + esc(w.tip);
+      toast('جرّب تاني: ' + w.en);
+    } else if(res.st === 'none'){
+      if(el) el.textContent = 'ماسمعتش حاجة — قرّب الميك وكلّم تاني';
+    } else {
+      if(el) el.textContent = 'قريبة (' + ARD(res.pct) + '٪) — ' + w.tip;
+    }
+    const got = s.words.filter((x, k) => SNDOK[s.id + k]).length;
+    const pill = document.querySelector('.scorepill');
+    if(pill) pill.textContent = '★ ' + ARD(got) + '/' + ARD(s.words.length);
+  });
+}
+function renderSound(id){
+  const s = sndFind(id); CS = s;
+  const got = s.words.filter((x, i) => SNDOK[s.id + i]).length;
+  app.innerHTML = `
+  <div class="wrap player">
+    <div class="pbar">
+      <button class="back" onclick="go('#home')">${ICON.arrowR} الرئيسية</button>
+      <div class="rail">${s.words.map((x, i) => `<i class="${SNDOK[s.id + i] ? 'on' : ''}" title="${esc(x.en)}"></i>`).join('')}</div>
+      <span class="scorepill">★ ${ARD(got)}/${ARD(s.words.length)}</span>
+    </div>
+    ${!SR ? `<div class="srnote">تقييم النطق مش شغال في المتصفح ده — افتح الصفحة من ${NEED_BROWSER} عشان تسمع تقييمك.</div>` : ''}
+    <div class="panel">
+      <div class="step-kicker">معمل الأصوات · ${s.en}</div>
+      <div class="step-title">${s.title}</div>
+      <div style="font-size:15px;line-height:1.9;color:var(--soft);font-weight:700;max-width:760px;margin:10px auto 0;text-align:center">${s.how}</div>
+      <div style="font-size:13px;color:var(--dim);font-weight:800;margin-top:8px;text-align:center">دوس على المايك وردّد الكلمة — لو الصوت غلط هنقولك تقولها إزاي</div>
+      <div class="word-row">
+        ${s.words.map((w, i) => `
+          <div class="wordcard">
+            <div class="en">${hlSound(w.en, s)}</div>
+            <div class="ar">${esc(w.ar)}</div>
+            <div class="ex">الغلطة الشائعة: ${esc(w.wrong)}</div>
+            <div class="mini">
+              <button title="اسمع الكلمة" onclick="sndPlay('${s.id}',${i})">${ICON.sound}</button>
+              <button title="ردّد الكلمة" onclick="sndMic('${s.id}',${i})">${ICON.mic}</button>
+            </div>
+            <div class="sc" id="sfb${i}">${SNDOK[s.id + i] ? '<span style="color:#7DE38B">✓ الصوت طلع صح</span>' : ''}</div>
+          </div>`).join('')}
+      </div>
+      <div class="live" id="live"></div>
+      <div class="controls">
+        <button class="btn btn-ghost" onclick="go('#home')">رجع للرئيسية</button>
+      </div>
+    </div>
+  </div>`;
+  liveEl = document.getElementById('live'); waveEl = null; micBtn = null;
+}
+
 function route(){
   stopAll(); micUI(false);
   const h = location.hash || '#home';
@@ -1160,7 +1298,11 @@ function route(){
     const st = m[2] ? Math.max(0, Math.min(3, parseInt(m[2], 10) - 1)) : 0;
     if(S.step !== st) S.step = st;
     player();
-  } else { home(); }
+  } else {
+    const sm = h.match(/^#sound(?:\/([a-z]+))?$/);
+    if(sm){ renderSound(sm[1]); }
+    else home();
+  }
   window.scrollTo({ top:0, behavior:'instant' in document.documentElement.style ? 'instant' : 'auto' });
 }
 window.addEventListener('hashchange', route);
