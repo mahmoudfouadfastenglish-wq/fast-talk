@@ -172,6 +172,19 @@ h1 em{font-style:normal;background:linear-gradient(120deg,var(--gold) 0%,#FFE79A
 .mic-hint{font-size:13px;font-weight:800;color:var(--dim)}
 .result{margin-top:18px;text-align:center;font-size:16px;font-weight:900;min-height:26px}
 .result .ok{color:var(--mint)}.result .mid{color:var(--gold)}.result .bad{color:var(--red)}
+.crep{margin-top:18px;display:flex;flex-direction:column;gap:10px;text-align:right}
+.crep .row{border:1px solid var(--line2);background:rgba(20,29,74,.55);border-radius:14px;padding:12px 15px}
+.crep .row.ok{border-color:rgba(47,227,166,.42);background:rgba(47,227,166,.07)}
+.crep .row.mid{border-color:rgba(255,201,60,.42);background:rgba(255,201,60,.07)}
+.crep .row.bad{border-color:rgba(255,110,110,.34);background:rgba(255,110,110,.06)}
+.crep .qh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.crep .q{font-size:13.5px;font-weight:900;color:#fff;direction:ltr;text-align:left;line-height:1.55;flex:1}
+.crep .v{font-size:11.5px;font-weight:900;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.crep .row.ok .v{color:#0A1526;background:var(--mint)}
+.crep .row.mid .v{color:#0A1526;background:var(--gold)}
+.crep .row.bad .v{color:#FFD9D9;background:rgba(255,110,110,.22)}
+.crep .a{font-size:13px;font-weight:700;color:var(--soft);margin-top:7px;direction:ltr;text-align:left;line-height:1.5}
+.crep .a em{color:var(--dim);font-style:normal}
 .live{text-align:center;font-size:14px;font-weight:700;color:var(--soft);min-height:22px;direction:ltr;margin-top:8px}
 .wave-live{display:flex;align-items:center;justify-content:center;gap:3px;height:34px;margin-top:6px;opacity:0;transition:.2s}
 .wave-live.on{opacity:1}
@@ -846,7 +859,7 @@ function home(){
     </section>
 
     <section class="sec" id="today">
-      <div class="tracks" style="grid-template-columns:repeat(2,1fr)">
+      <div class="tracks" style="grid-template-columns:repeat(3,1fr)">
         <article class="track open gold" onclick="go('#daily')">
           <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 2.4 1.2 4 2.4 5.4.8.9 1.3 1.6 1.5 2.6h6.2c.2-1 .7-1.7 1.5-2.6C17.8 13 19 11.4 19 9a7 7 0 0 0-7-7zm-3.2 17h6.4l-.4 1.6c-.1.5-.6.9-1.2.9h-3.2c-.6 0-1.1-.4-1.2-.9L8.8 19z"/></svg></div>
           <div class="en">DAILY</div>
@@ -860,6 +873,13 @@ function home(){
           <h3>تحدث ٣٠ ثانية</h3>
           <p>سؤال على الشاشة — اتكلم نصف دقيقة وهنقيس سرعتك ووقفاتك.</p>
           <span class="soon">ملاحظة واحدة بعد كل محاولة</span>
+        </article>
+        <article class="track open gold" onclick="go('#conv')">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 5h10v2H7V9zm0 4h7v2H7v-2z"/></svg></div>
+          <div class="en">CONVERSATION</div>
+          <h3>محادثة كاملة</h3>
+          <p>التطبيق يسأل وإنت تجاوب بصوتك — وتقرير بكل إجابة في الآخر.</p>
+          <span class="soon">تقرير في آخر المحادثة</span>
         </article>
       </div>
     </section>
@@ -1520,6 +1540,174 @@ function dailyMic(){
   });
 }
 
+/* ================= full conversation ================= */
+const CONV = [
+  { title:'أول يوم في مدرسة جديدة', en:'FIRST DAY', d:'المدرّس بيسألك عن نفسك ومدرستك — جاوب بجملة كاملة كل مرة.',
+    qs:[
+      { en:"Hello! What is your name?", ar:'إيه اسمك؟', kw:['name'], min:3 },
+      { en:"How old are you?", ar:'عندك كام سنة؟', kw:['year','years','old'], min:2 },
+      { en:"Where do you live?", ar:'ساكن فين؟', kw:['live','city','area','street'], min:3 },
+      { en:"What do you like about your school?", ar:'إيه اللي بتحبه في مدرستك؟', kw:['like','school','because'], min:5 },
+      { en:"What do you want to do after school today?", ar:'عايز تعمل إيه بعد المدرسة النهارده؟', kw:['want','go','after','home','play','study'], min:5 }
+    ]},
+  { title:'في المحل', en:'AT THE SHOP', d:'بائع بيسألك وإنت بتشتري — رد بجملة واضحة كل مرة.',
+    qs:[
+      { en:"Good morning. Can I help you?", ar:'صباح الخير، أقدر أساعدك؟', kw:['yes','looking','want','need','help'], min:3 },
+      { en:"What size do you need?", ar:'محتاج مقاس إيه؟', kw:['size','small','medium','large','big'], min:2 },
+      { en:"Do you like this colour?", ar:'تحب اللون ده؟', kw:['yes','no','like','colour','color'], min:2 },
+      { en:"Would you like to pay by card or cash?", ar:'هتدفع بالكارت ولا كاش؟', kw:['card','cash','pay'], min:2 },
+      { en:"Do you need a bag?", ar:'محتاج شنطة؟', kw:['yes','no','bag','please','thanks'], min:1 }
+    ]},
+  { title:'عند الدكتور', en:'AT THE DOCTOR', d:'الدكتور بيسألك عن حالتك — قول جملة كاملة توضّح.',
+    qs:[
+      { en:"Good morning. What is the problem?", ar:'صباح الخير، إيه المشكلة؟', kw:['pain','hurt','sick','head','stomach','fever','feel'], min:4 },
+      { en:"How long have you had this?", ar:'بقالك قد إيه كده؟', kw:['day','days','week','since','yesterday','two'], min:2 },
+      { en:"Do you have a temperature?", ar:'عندك سخونية؟', kw:['yes','no','fever','temperature'], min:1 },
+      { en:"Are you taking any medicine?", ar:'بتاخد أي دوا؟', kw:['yes','no','medicine','taking','take'], min:1 },
+      { en:"Take this twice a day. Do you understand?", ar:'خد ده مرتين في اليوم. فهمت؟', kw:['yes','understand','thank','ok'], min:2 }
+    ]},
+  { title:'مقابلة شغل بسيطة', en:'A SIMPLE INTERVIEW', d:'مقابلة قصيرة — كل إجابة ٧–١٠ كلمات.',
+    qs:[
+      { en:"Tell me about yourself.", ar:'كلّمني عن نفسك.', kw:['my','name','student','i'], min:6 },
+      { en:"What do you do every day?", ar:'بتعمل إيه كل يوم؟', kw:['every','day','study','work','go'], min:5 },
+      { en:"What are you good at?", ar:'إيه اللي إنت شاطر فيه؟', kw:['good','at','can','english'], min:4 },
+      { en:"Why do you want this job?", ar:'ليه عايز الشغل ده؟', kw:['want','because','job','learn'], min:5 },
+      { en:"Do you have any questions for me?", ar:'عندك أي سؤال ليّا؟', kw:['yes','no','question','when','how','time'], min:2 }
+    ]}
+];
+let CONV_SEL = -1;
+let C = { set:null, i:0, rows:[], running:false };
+function convPick(){
+  if(CONV_SEL < 0) CONV_SEL = dayIdx() % CONV.length;
+  return CONV[CONV_SEL % CONV.length];
+}
+function renderConv(){
+  stopAll(); micUI(false);
+  C = { set:convPick(), i:0, rows:[], running:false };
+  app.innerHTML = `
+  <div class="wrap player">
+    <div class="pbar">
+      <button class="back" onclick="go('#home')">${ICON.arrowR} الرئيسية</button>
+      <div class="rail"><i class="now"></i></div>
+      <span class="scorepill">${ARD(C.set.qs.length)} أسئلة</span>
+    </div>
+    ${!SR ? `<div class="srnote">المحادثة بالصوت محتاجة ${NEED_BROWSER} — افتح الصفحة من ${NEED_BROWSER} عشان تقدر تتكلم.</div>` : ''}
+    <div class="panel" id="convPanel">
+      <div class="step-kicker">محادثة كاملة · ${esc(C.set.en)}</div>
+      <div class="step-title">${esc(C.set.title)}</div>
+      <div style="font-size:14px;color:var(--soft);font-weight:700;text-align:center;margin-top:10px;line-height:1.9">${esc(C.set.d)}<br>التطبيق بيسأل بصوت بريطاني، وإنت بتجاوب بصوتك. في الآخر تقرير بكل إجابة.</div>
+      <div class="controls">
+        <button class="btn btn-gold" onclick="convStart()">${ICON.mic} ابدأ المحادثة</button>
+        <button class="btn btn-ghost" onclick="convOther()">محادثة تانية</button>
+      </div>
+    </div>
+  </div>`;
+  liveEl = null; waveEl = null; micBtn = null;
+}
+function convOther(){
+  CONV_SEL = ((CONV_SEL < 0 ? dayIdx() : CONV_SEL) + 1) % CONV.length;
+  renderConv();
+}
+function convStart(){
+  if(!SR){ noSR(); return; }
+  stopAll();
+  C.i = 0; C.rows = []; C.running = true;
+  convAsk();
+}
+function convAsk(){
+  const set = C.set, q = set.qs[C.i];
+  const p = document.getElementById('convPanel');
+  if(!p || !q) return;
+  p.innerHTML = `
+    <div class="step-kicker">محادثة كاملة · سؤال ${ARD(C.i + 1)} من ${ARD(set.qs.length)}</div>
+    <div class="step-title" style="font-size:20px;line-height:1.7;direction:ltr;text-align:center">${esc(q.en)}</div>
+    <div style="font-size:14px;color:var(--gold);font-weight:800;text-align:center;margin-top:8px">${esc(q.ar)}</div>
+    <div class="live" id="live" style="min-height:54px;font-size:15px;color:var(--text);margin-top:14px"></div>
+    <div class="controls">
+      <button class="btn btn-ghost" onclick="convSkip()">تخطى السؤال</button>
+      <button class="btn btn-ghost" onclick="convReplay()">${ICON.sound} اسمع تاني</button>
+    </div>`;
+  liveEl = document.getElementById('live'); waveEl = null; micBtn = null;
+  micUI(true);
+  speak(q.en, 0.78).then(() => {
+    if(!C.running) return;
+    setTimeout(() => {
+      if(!C.running) return;
+      setLive('بتسمعك… جاوب بجملة كاملة');
+      convListen(q);
+    }, 350);
+  });
+}
+function convReplay(){ const q = C.set && C.set.qs[C.i]; if(q) speak(q.en, 0.78); }
+function convListen(q){
+  listenOnce(14000).then(r => {
+    if(!C.running) return;
+    micUI(false);
+    const txt = ((r && r.text) || '').trim();
+    C.rows.push({ q, said:txt });
+    C.i++;
+    if(C.i >= C.set.qs.length) convEnd(); else setTimeout(() => { if(C.running) convAsk(); }, 700);
+  });
+}
+function convSkip(){
+  if(!C.running) return;
+  C.rows.push({ q:C.set.qs[C.i], said:'' });
+  C.i++;
+  if(C.i >= C.set.qs.length) convEnd(); else convAsk();
+}
+function convEnd(){
+  C.running = false;
+  micUI(false); stopAll();
+  const rows = C.rows.slice(), n = rows.length || 1;
+  let ok = 0, mid = 0, bad = 0, words = 0;
+  const det = rows.map(r => {
+    const said = (r.said || '').trim();
+    const w = said ? said.split(/\s+/).filter(Boolean).length : 0;
+    words += w;
+    const lc = norm(said);
+    const hit = (r.q.kw || []).some(k => lc.indexOf(norm(k)) >= 0);
+    let v = 'bad';
+    if(w >= (r.q.min || 3) && hit){ v = 'ok'; ok++; }
+    else if(w >= 2){ v = 'mid'; mid++; }
+    else bad++;
+    return { q:r.q, said, w, v };
+  });
+  const answered = ok + mid;
+  const pct = Math.round((ok + mid * 0.5) / n * 100);
+  const avg = Math.round(words / n);
+  const p = document.getElementById('convPanel');
+  if(!p) return;
+  const label = { ok:'إجابة كاملة', mid:'قصيرة', bad:'مفيش إجابة' };
+  p.innerHTML = `
+    <div class="step-kicker">محادثة كاملة · التقرير</div>
+    <div class="step-title">${answered ? 'المحادثة خلصت — ده تقريرك' : 'ماسمعناش إجابات — جرّب تاني والميك قريب'}</div>
+    <div class="stats" style="margin-top:18px">
+      <div class="stat"><b>${ARD(answered)}/${ARD(rows.length)}</b><span>أسئلة اتجاوبت</span></div>
+      <div class="stat"><b>${ARD(pct)}٪</b><span>تقييم المحادثة</span></div>
+      <div class="stat"><b>${ARD(words)}</b><span>كلمة قلتها</span></div>
+      <div class="stat"><b>${ARD(avg)}</b><span>كلمة / إجابة</span></div>
+    </div>
+    <div class="crep">
+      ${det.map(d => `
+        <div class="row ${d.v}">
+          <div class="qh"><div class="q">${esc(d.q.en)}</div><span class="v">${label[d.v]}</span></div>
+          <div class="a">${d.said ? '«' + esc(d.said) + '»' : '<em>— مفيش إجابة مسجّلة</em>'}</div>
+        </div>`).join('')}
+    </div>
+    <div class="result" style="margin-top:18px;line-height:1.9">${esc(convNote(ok, mid, bad, avg))}</div>
+    <div class="controls">
+      <button class="btn btn-gold" onclick="convStart()">جرّب نفس المحادثة تاني ${ICON.next}</button>
+      <button class="btn btn-ghost" onclick="convOther()">محادثة تانية</button>
+      <button class="btn btn-ghost" onclick="go('#home')">الرئيسية</button>
+    </div>`;
+}
+function convNote(ok, mid, bad, avg){
+  if(ok === 0 && mid === 0) return 'مفيش إجابة اتسمعت. قرّب الميك، وابدأ الإجابة بجملة كاملة زي "I think…" أو "Yes, I…".';
+  if(bad >= 2) return 'في ' + ARD(bad) + ' سؤال مفيش له إجابة. لو مش عارف الكلمة، ابدأ بجملة قصيرة وكمّل — السكوت بيوقف المحادثة.';
+  if(avg < 5) return 'إجاباتك قصيرة. جرّب كل إجابة تبقى ٧–١٠ كلمات: السبب + التفصيل.';
+  if(mid >= 2) return 'في إجابات ناقصة شوية. اسمع السؤال تاني وجاوب بجملة كاملة فيها سبب.';
+  return 'إجاباتك كاملة وواضحة — كمّل على نفس الشكل، وده اللي بيفرق في الكلام الحقيقي.';
+}
 function route(){
   stopAll(); micUI(false);
   const h = location.hash || '#home';
@@ -1534,6 +1722,7 @@ function route(){
     const sm = h.match(/^#sound(?:\/([a-z]+))?$/);
     if(sm){ renderSound(sm[1]); }
     else if(h === '#talk'){ renderTalk(); }
+    else if(h === '#conv'){ renderConv(); }
     else if(h === '#daily'){ renderDaily(); }
     else home();
   }
