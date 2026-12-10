@@ -742,6 +742,26 @@ function verdict(p){
   if(p >= 50) return '<span class="mid">قريب — اسمعها تاني وردد وراها.</span>';
   return '<span class="bad">لسه — اسمع الجملة بالبطيء وردد كلمة كلمة.</span>';
 }
+function recFailMsg(r){
+  const err = (r && (r.micErr || r.recErr)) || '';
+  if(err === 'NotFoundError' || err === 'DevicesNotFoundError' || err === 'OverconstrainedError' || err === 'audio-capture')
+    return 'مفيش ميكروفون متاح — وصّل ميك أو جرّب من التليفون، وبعدين اضغط تاني.';
+  if(err === 'NotAllowedError' || err === 'PermissionDeniedError' || err === 'SecurityError' || err === 'not-allowed' || err === 'service-not-allowed')
+    return 'الميك مش مسموح — اسمح للميك من إعدادات المتصفح وجرّب تاني.';
+  return '';
+}
+function micWarn(msg){
+  if(!msg) return;
+  let el = document.getElementById('micNote');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'micNote'; el.className = 'srnote';
+    el.style.cssText = 'margin:0 0 14px;border:1px solid rgba(255,201,60,.45);background:rgba(255,201,60,.12);color:#FFE7A3;border-radius:14px;padding:11px 16px;font-size:13.5px;font-weight:800;text-align:center;line-height:1.7';
+    const host = document.querySelector('.wrap.player') || document.querySelector('.wrap') || app;
+    if(host && host.firstChild) host.insertBefore(el, host.firstChild); else if(host) host.appendChild(el);
+  }
+  el.textContent = msg;
+}
 function listenOnce(maxMs){
   return new Promise(resolve => {
     if(!SR){ resolve({ text:null, audio:null }); return; }
@@ -754,6 +774,7 @@ function listenOnce(maxMs){
       try{ if(mr && mr.state === 'recording') mr.stop(); }catch(e){}
       try{ if(stream) stream.getTracks().forEach(t => t.stop()); }catch(e){}
       out.text = (finalTxt + ' ' + liveTxt).trim();
+      if(!out.text) micWarn(recFailMsg(out));
       const done = () => resolve(out);
       if(mr && mr.state !== 'inactive'){ mr.onstop = () => { try{ out.audio = URL.createObjectURL(new Blob(chunks, {type:'audio/webm'})); }catch(e){} done(); }; setTimeout(done, 600); }
       else done();
@@ -768,13 +789,13 @@ function listenOnce(maxMs){
       }
       setLive((finalTxt + ' ' + liveTxt).trim());
     };
-    r.onerror = () => finish();
+    r.onerror = e => { out.recErr = (e && e.error) || 'error'; finish(); };
     r.onend = () => finish();
     try{
       navigator.mediaDevices.getUserMedia({ audio:true }).then(s => {
         stream = s;
         try{ mr = new MediaRecorder(s); mr.ondataavailable = ev => { if(ev.data && ev.data.size) chunks.push(ev.data); }; mr.start(); }catch(e){}
-      }).catch(() => {});
+      }).catch(err => { out.micErr = (err && err.name) || 'Error'; });
       r.start();
       setTimeout(() => { if(!finished) { try{ r.stop(); }catch(e){} } }, (maxMs || 12000) - 400);
     }catch(e){ finish(); }
@@ -1424,7 +1445,7 @@ function talkReport(o){
   if(!p) return;
   p.innerHTML = `
     <div class="step-kicker">تحدث ٣٠ ثانية · النتيجة</div>
-    <div class="step-title">${words.length ? 'كلامك اتسمع — دي الأرقام' : 'ماسمعتش كلام — جرّب تاني وقرّب الميك'}</div>
+    <div class="step-title">${words.length ? 'كلامك اتسمع — دي الأرقام' : esc(recFailMsg(o) || 'ماسمعتش كلام — جرّب تاني وقرّب الميك')}</div>
     <div class="stats" style="margin-top:20px">
       <div class="stat"><b>${ARD(words.length)}</b><span>كلمة</span></div>
       <div class="stat"><b>${ARD(wpm)}</b><span>كلمة / دقيقة</span></div>
@@ -1532,7 +1553,7 @@ function dailyMic(){
     micUI(false); S.busy = false;
     const res = document.getElementById('dailyRes');
     const sc = score(it.en, r.text || '');
-    if(!r.text){ if(res) res.textContent = 'ماسمعتش حاجة — قرّب الميك وجرّب تاني.'; return; }
+    if(!r.text){ const m = recFailMsg(r); if(res) res.textContent = m || 'ماسمعتش حاجة — قرّب الميك وجرّب تاني.'; return; }
     const st = markDaily();
     if(res) res.innerHTML = '✓ تم تحدي النهارده — دقة ' + ARD(sc.pct) + '٪ · سلسلتك بقت <b>' + ARD(st.count) + '</b> يوم.';
     const pill = document.querySelector('.scorepill'); if(pill) pill.textContent = '🔥 ' + ARD(st.count);
@@ -1644,7 +1665,7 @@ function convListen(q){
     if(!C.running) return;
     micUI(false);
     const txt = ((r && r.text) || '').trim();
-    C.rows.push({ q, said:txt });
+    C.rows.push({ q, said:txt, micErr:r && r.micErr, recErr:r && r.recErr });
     C.i++;
     if(C.i >= C.set.qs.length) convEnd(); else setTimeout(() => { if(C.running) convAsk(); }, 700);
   });
@@ -1678,9 +1699,11 @@ function convEnd(){
   const p = document.getElementById('convPanel');
   if(!p) return;
   const label = { ok:'إجابة كاملة', mid:'قصيرة', bad:'مفيش إجابة' };
+  const mErr = rows.map(r => recFailMsg(r)).filter(Boolean)[0] || '';
+  if(mErr) micWarn(mErr);
   p.innerHTML = `
     <div class="step-kicker">محادثة كاملة · التقرير</div>
-    <div class="step-title">${answered ? 'المحادثة خلصت — ده تقريرك' : 'ماسمعناش إجابات — جرّب تاني والميك قريب'}</div>
+    <div class="step-title">${answered ? 'المحادثة خلصت — ده تقريرك' : esc(mErr || 'ماسمعناش إجابات — جرّب تاني والميك قريب')}</div>
     <div class="stats" style="margin-top:18px">
       <div class="stat"><b>${ARD(answered)}/${ARD(rows.length)}</b><span>أسئلة اتجاوبت</span></div>
       <div class="stat"><b>${ARD(pct)}٪</b><span>تقييم المحادثة</span></div>
@@ -1694,7 +1717,7 @@ function convEnd(){
           <div class="a">${d.said ? '«' + esc(d.said) + '»' : '<em>— مفيش إجابة مسجّلة</em>'}</div>
         </div>`).join('')}
     </div>
-    <div class="result" style="margin-top:18px;line-height:1.9">${esc(convNote(ok, mid, bad, avg))}</div>
+    <div class="result" style="margin-top:18px;line-height:1.9">${esc(mErr || convNote(ok, mid, bad, avg))}</div>
     <div class="controls">
       <button class="btn btn-gold" onclick="convStart()">جرّب نفس المحادثة تاني ${ICON.next}</button>
       <button class="btn btn-ghost" onclick="convOther()">محادثة تانية</button>
