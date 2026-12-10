@@ -368,6 +368,70 @@ const LESSONS = [
       { who:"you", en:"Could you speak more slowly, please?",    ar:"ممكن تتكلم أهدى شوية، لو سمحت؟",  ix:8  }
     ]
   }
+  ,
+  {
+    id:"bank", title:"في البنك", en:"At the Bank", level:"كلام الحياة · A1", mins:6, scene:"حوار في البنك",
+    words:[
+      { en:"receipt",   ar:"إيصال", ex:"Keep the receipt, please.",     ix:4  },
+      { en:"available", ar:"متاح",  ex:"Are you available tomorrow?",   ix:15 },
+      { en:"queue",     ar:"طابور", ex:"We waited in the queue for an hour.", ix:16 },
+      { en:"refund",    ar:"استرجاع", ex:"I asked for a refund.",       ix:20 }
+    ],
+    phrases:[
+      { en:"I need to withdraw some money.",         ar:"محتاج أسحب فلوس.",              ix:20 },
+      { en:"I would like to make a complaint.",      ar:"عايز أقدّم شكوى.",              ix:26 },
+      { en:"Do you accept credit cards?",            ar:"بتقبلوا فيزا؟",                 ix:25 },
+      { en:"Could you send me the details by email?", ar:"ممكن تبعتلي التفاصيل على الإيميل؟", ix:22 }
+    ],
+    role:[
+      { who:"app", en:"Good morning. How can I help you?",     ar:"صباح الخير. أقدر أساعدك إزاي؟", ix:null },
+      { who:"you", en:"I need to withdraw some money.",        ar:"محتاج أسحب فلوس.",              ix:20 },
+      { who:"app", en:"Sorry, the machine is not working today.", ar:"آسف، الماكينة مش شغالة النهاردة.", ix:null },
+      { who:"you", en:"I would like to make a complaint.",     ar:"عايز أقدّم شكوى.",              ix:26 }
+    ]
+  },
+  {
+    id:"newpeople", title:"أول مرة تقابل حد", en:"Meeting Someone New", level:"كلام الحياة · A1", mins:6, scene:"حوار مع جار جديد",
+    words:[
+      { en:"neighbour", ar:"جار",  ex:"Our neighbour is friendly.",  ix:1  },
+      { en:"invite",    ar:"يدعو", ex:"I invited them to dinner.",   ix:11 },
+      { en:"polite",    ar:"مهذب", ex:"The waiter was very polite.", ix:23 },
+      { en:"suggest",   ar:"يقترح", ex:"I suggest we meet at six.",  ix:14 }
+    ],
+    phrases:[
+      { en:"Let me introduce myself.",        ar:"خليني أعرّفك بنفسي.",           ix:12 },
+      { en:"It was nice meeting you.",        ar:"كان يوم جميل إني قابلتك.",       ix:11 },
+      { en:"How long have you lived here?",   ar:"ساكن هنا من إمتى؟",              ix:14 },
+      { en:"That sounds like a great idea.",  ar:"دي فكرة ممتازة.",                ix:15 }
+    ],
+    role:[
+      { who:"app", en:"Hello. Are you new in this building?", ar:"أهلًا. إنت جديد في العمارة دي؟", ix:null },
+      { who:"you", en:"Yes. Let me introduce myself.",        ar:"أيوه. خليني أعرّفك بنفسي.",      ix:12 },
+      { who:"app", en:"Welcome. I am your neighbour from flat four.", ar:"أهلًا بيك. أنا جارك من شقة ٤.", ix:null },
+      { who:"you", en:"It was nice meeting you.",             ar:"كان يوم جميل إني قابلتك.",        ix:11 }
+    ]
+  },
+  {
+    id:"around", title:"المواصلات والتوصيل", en:"Getting Around", level:"كلام الحياة · A1", mins:6, scene:"حوار مع السواق",
+    words:[
+      { en:"traffic",   ar:"ازدحام", ex:"The traffic is bad today.",   ix:9  },
+      { en:"delivery",  ar:"توصيل",  ex:"The delivery arrived this morning.", ix:18 },
+      { en:"directions", ar:"اتجاهات", ex:"Can you give me directions?", ix:10 },
+      { en:"crowded",   ar:"مزدحم",  ex:"The market is crowded on Fridays.", ix:19 }
+    ],
+    phrases:[
+      { en:"Could you tell me the way to the market?", ar:"ممكن تقولي الطريق للسوق؟",      ix:0  },
+      { en:"What is the best way to get there?",       ar:"إيه أحسن طريقة أوصل بيها هناك؟", ix:24 },
+      { en:"I am afraid I will be a little late.",     ar:"للأسف هتأخر شوية.",              ix:23 },
+      { en:"The weather is beautiful today.",          ar:"الجو النهاردة جميل.",            ix:5  }
+    ],
+    role:[
+      { who:"app", en:"Where are you going?",                 ar:"رايح فين؟",                        ix:null },
+      { who:"you", en:"Could you tell me the way to the market?", ar:"ممكن تقولي الطريق للسوق؟",      ix:0  },
+      { who:"app", en:"The traffic is very bad today.",        ar:"الازدحام شديد جدًا النهاردة.",     ix:null },
+      { who:"you", en:"I am afraid I will be a little late.",  ar:"للأسف هتأخر شوية.",                ix:23 }
+    ]
+  }
 ];
 let CUR = LESSONS[0];
 function L(){ return CUR; }
