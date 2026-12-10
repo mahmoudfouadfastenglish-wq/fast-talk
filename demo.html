@@ -745,7 +745,7 @@ function verdict(p){
 function recFailMsg(r){
   const err = (r && (r.micErr || r.recErr)) || '';
   if(err === 'NotFoundError' || err === 'DevicesNotFoundError' || err === 'OverconstrainedError' || err === 'audio-capture')
-    return 'مفيش ميكروفون متاح — وصّل ميك أو جرّب من التليفون، وبعدين اضغط تاني.';
+    return 'الميك مش مسموح — اسمح للميك من إعدادات المتصفح وجرّب تاني. ولو مفيش ميكروفون في الجهاز، وصّل واحد.';
   if(err === 'NotAllowedError' || err === 'PermissionDeniedError' || err === 'SecurityError' || err === 'not-allowed' || err === 'service-not-allowed')
     return 'الميك مش مسموح — اسمح للميك من إعدادات المتصفح وجرّب تاني.';
   return '';
