@@ -270,9 +270,16 @@ function prefetchAudio(level){
   });
 }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let LISTEN_ERR = null;
+function listenErrMsg(){
+  if(LISTEN_ERR === 'unsupported') return '<span class="bad">المتصفح ده مش بيدعم التعرف على الصوت — افتح اللينك في كروم (أو سفاري على الآيفون).</span>';
+  if(LISTEN_ERR === 'not-allowed' || LISTEN_ERR === 'service-not-allowed') return '<span class="bad">محتاجين إذن المايك. اضغط على علامة القفل جنب اللينك، فعّل الميكروفون، وبعدين جرّب تاني.</span>';
+  return '<span class="bad">ما سمعتش حاجة — جرّب تاني قريب من المايك.</span>';
+}
 function listen(timeoutMs){
+  LISTEN_ERR = null;
   return new Promise(res => {
-    if(!SR){ res(null); return; }
+    if(!SR){ LISTEN_ERR = 'unsupported'; res(null); return; }
     try{
       const r = new SR(); r.lang = 'en-US'; r.interimResults = true; r.continuous = true;
       const cap = timeoutMs || 12000;
@@ -289,9 +296,9 @@ function listen(timeoutMs){
         if(liveCb) liveCb((final + live).trim());
       };
       r.onend = () => finish((final + live).trim());
-      r.onerror = () => finish(final.trim() || null);
+      r.onerror = e => { LISTEN_ERR = (e && e.error) || 'error'; finish(final.trim() || null); };
       r.start();
-    }catch(e){ res(null); }
+    }catch(e){ LISTEN_ERR = 'unsupported'; res(null); }
   });
 }
 let liveCb = null;
@@ -448,7 +455,7 @@ async function repeatDo(level, i){
     const res = document.getElementById('res'); res.innerHTML = '<span class="mid">Listening… اتكلم دلوقتي</span>';
     const said = await listen(9000);
     btn.classList.remove('mic-live');
-    if(!said){ res.innerHTML = '<span class="bad">ما سمعتش حاجة — جرّب تاني قريب من المايك.</span>'; return; }
+    if(!said){ res.innerHTML = listenErrMsg(); return; }
     const sc = scoreWords(s, said);
     res.innerHTML = verdict(sc.pct) + ` <b>(${sc.pct}%)</b><br><span style="font-size:14px;color:var(--soft)">You said: "${said}"</span><br>` +
       sc.tw.map((w, j) => `<span class="word-chip ${sc.hits[j] ? 'ok' : 'no'}">${w}</span>`).join('');
@@ -506,7 +513,7 @@ async function vReadDo(level, i){
     const said = await listen(45000);
     liveCb = null;
     btn.classList.remove('mic-live'); btn.disabled = false;
-    if(!said){ res.innerHTML = '<span class="bad">ما سمعتش حاجة — جرّب تاني.</span>'; return; }
+    if(!said){ res.innerHTML = listenErrMsg(); return; }
     const sw = norm(said).split(' ');
     let k = 0, okCount = 0;
     twords.forEach((w, j) => {
@@ -554,7 +561,7 @@ function wordsFlash(level, i){
     const btn = e.currentTarget; btn.classList.add('mic-live');
     const res = document.getElementById('res'); res.innerHTML = '<span class="mid">Listening… قول الكلمة</span>';
     const said = await listen(7000); btn.classList.remove('mic-live');
-    if(!said){ res.innerHTML = '<span class="bad">ما سمعتش — جرّب تاني.</span>'; return; }
+    if(!said){ res.innerHTML = listenErrMsg(); return; }
     const sc = scoreWords(w.en, said);
     res.innerHTML = sc.pct >= 60 ? '<span class="ok">صح! أحسنت.</span>' : `<span class="mid">سمعت: "${said}" — اسمع الكلمة ورددها تاني.</span>`;
   };
@@ -672,7 +679,7 @@ async function vConvDo(level, i){
       const sc = scoreWords(t.model, said || '');
       document.getElementById('res').innerHTML = said
         ? verdict(sc.pct) + ` <b>(${sc.pct}%)</b>`
-        : '<span class="bad">ما سمعتش — جرّب تاني.</span>';
+        : listenErrMsg();
     };
   };
 }
@@ -769,7 +776,7 @@ function vChallenge(){
         document.getElementById('m').onclick = async e => {
           const mb = e.currentTarget; mb.classList.add('mic-live');
           const said = await listen(45000); mb.classList.remove('mic-live');
-          document.getElementById('r').innerHTML = said ? '<span class="ok">تمام! سمعناك.</span>' : '<span class="mid">ما سمعتش — ماشي، كمّل.</span>';
+          document.getElementById('r').innerHTML = said ? '<span class="ok">تمام! سمعناك.</span>' : listenErrMsg();
           setTimeout(doneTask, 1200);
         };
       });
@@ -964,7 +971,7 @@ function dlgDo(level, i, k){
       res.innerHTML = '<span class="mid">Listening… اتكلم دلوقتي</span>';
       const said = await listen(10000);
       btn.classList.remove('mic-live');
-      if(!said){ res.innerHTML = '<span class="bad">ما سمعتش حاجة — جرّب تاني قريب من المايك.</span>'; return; }
+      if(!said){ res.innerHTML = listenErrMsg(); return; }
       const sc = scoreWords(turns[k][1], said);
       res.innerHTML = verdict(sc.pct) + ` <b>(${sc.pct}%)</b><br><span style="font-size:14px;color:var(--soft)">You said: "${said}"</span><div style="margin-top:10px">` +
         sc.tw.map((w, j) => `<span class="word-chip ${sc.hits[j] ? 'ok' : 'no'}">${w}</span>`).join('') + `</div>`;
