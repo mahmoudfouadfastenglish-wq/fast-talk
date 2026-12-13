@@ -2305,20 +2305,5 @@ route();
 loadIndex();
 try{ VOICE = pickVoice(); }catch(e){}
 </script>
-<script>
-/* Fast Talk visit counter (CounterAPI, no account): counts page views and demo clicks only.
-   No cookies, no student data, no identifiers are sent. Stats: https://counterapi.com/fast-talk.mahmoudfouadfastenglish-wq.github.io/view/demo */
-(function(){try{
-  if(location.hostname.indexOf('github.io')<0||navigator.doNotTrack==='1')return;
-  var ns='fast-talk.mahmoudfouadfastenglish-wq.github.io';
-  function hit(action,k){fetch('https://counterapi.com/api/'+ns+'/'+action+'/'+k+'?trackOnly=true',{mode:'no-cors',credentials:'omit',keepalive:true}).catch(function(){});}
-  window.ftCount=hit;
-  hit('view','demo');
-  document.addEventListener('click',function(e){
-    var t=e.target&&e.target.closest?e.target.closest('#btnMic,a[href="#demo"]'):null;
-    if(t)hit('click','demo');
-  },true);
-}catch(e){}})();
-</script>
 </body>
   </html>

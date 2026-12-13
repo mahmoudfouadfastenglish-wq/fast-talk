@@ -351,7 +351,7 @@ section{padding:64px 0}
       <div class="w"><span class="n">2</span><div><b>من غير تحميل</b><span>يفتح من لينك على أي موبايل أو لابتوب، ويتحط على شاشة موبايلك زي أي تطبيق.</span></div></div>
       <div class="w"><span class="n">3</span><div><b>من إعداد مدرس حقيقي</b><span>كل كلمة وجملة وموضوع مختارين بعناية من Mr. Mahmoud Fouad، مدرس إنجليزية.</span></div></div>
       <div class="w"><span class="n">4</span><div><b>للكبير والصغير</b><span>أربع مسارات: صغار، مدارس، كلام الحياة، وآيلتس لحد أعلى مستوى.</span></div></div>
-      <div class="w"><span class="n">5</span><div><b>خصوصيتك أولًا</b><span>تقدمك محفوظ على جهازك أنت. أما الصوت، فالمتصفح (كروم) بيبعته لجوجل عشان يتعرف على الكلام — إحنا مش بنخزنه عندنا.</span></div></div>
+      <div class="w"><span class="n">5</span><div><b>خصوصيتك أولًا</b><span>تقدمك محفوظ على جهازك أنت، والصوت بيروح من المتصفح (كروم) لجوجل للتعرف على الكلام ومش بنخزنه عندنا. وفي عدّاد إجمالي لزيارات الصفحة الرئيسية فقط، من غير كوكيز أو معرّفات أو أي بيانات طالب — وصفحات التدريب من غير أي عدّاد.</span></div></div>
       <div class="w"><span class="n">6</span><div><b>من عائلة Fast English</b><span>نفس هوية قناة Fast English ومنصاتها: Fast Readers والبوابة.</span></div></div>
     </div>
   </div>
@@ -528,18 +528,11 @@ ft$("ftTimerReset").onclick=()=>{clearInterval(ftTimerId);ftTimerId=null;ftLeft=
 ftRender();ftShowTimer();
 </script>
 <script>
-/* Fast Talk visit counter (CounterAPI, no account): counts page views and demo clicks only.
-   No cookies, no student data, no identifiers are sent. Stats: https://counterapi.com/fast-talk.mahmoudfouadfastenglish-wq.github.io/view/home */
+/* Homepage-only aggregate visit counter (CounterAPI): one view count for this page.
+   No cookies, no identifiers, no student data, no click tracking. Practice pages have no counter. */
 (function(){try{
   if(location.hostname.indexOf('github.io')<0||navigator.doNotTrack==='1')return;
-  var ns='fast-talk.mahmoudfouadfastenglish-wq.github.io';
-  function hit(action,k){fetch('https://counterapi.com/api/'+ns+'/'+action+'/'+k+'?trackOnly=true',{mode:'no-cors',credentials:'omit',keepalive:true}).catch(function(){});}
-  window.ftCount=hit;
-  hit('view','home');
-  document.addEventListener('click',function(e){
-    var t=e.target&&e.target.closest?e.target.closest('#btnMic,a[href="#demo"]'):null;
-    if(t)hit('click','demo');
-  },true);
+  fetch('https://counterapi.com/api/fast-talk.mahmoudfouadfastenglish-wq.github.io/view/home?trackOnly=true',{mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(function(){});
 }catch(e){}})();
 </script>
 </body>
