@@ -2,9 +2,24 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fast Talk | التطبيق</title>
+<meta name="description" content="Fast Talk منصة مجانية من مستر محمود فؤاد للتدرب على التحدث بالإنجليزية: اسمع، ردّد، واتكلم بثقة، مع تطابق الكلمات وموضوعات مدرسية للصفوف ٥–١٢ ومستويات حتى IELTS.">
+<link rel="canonical" href="https://mahmoudfouadfastenglish-wq.github.io/fast-talk/app.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fast Talk">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="Fast Talk | التطبيق">
+<meta property="og:description" content="Fast Talk منصة مجانية من مستر محمود فؤاد للتدرب على التحدث بالإنجليزية: اسمع، ردّد، واتكلم بثقة، مع تطابق الكلمات وموضوعات مدرسية للصفوف ٥–١٢ ومستويات حتى IELTS.">
+<meta property="og:url" content="https://mahmoudfouadfastenglish-wq.github.io/fast-talk/app.html">
+<meta property="og:image" content="https://mahmoudfouadfastenglish-wq.github.io/fast-talk/logo.svg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="480">
+<meta property="og:image:alt" content="FAST TALK — Fast English, Mr. Mahmoud Fouad">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fast Talk | التطبيق">
+<meta name="twitter:description" content="Fast Talk منصة مجانية من مستر محمود فؤاد للتدرب على التحدث بالإنجليزية: اسمع، ردّد، واتكلم بثقة، مع تطابق الكلمات وموضوعات مدرسية للصفوف ٥–١٢ ومستويات حتى IELTS.">
+<meta name="twitter:image" content="https://mahmoudfouadfastenglish-wq.github.io/fast-talk/logo.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#04061A">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -1114,6 +1129,21 @@ function cueDo(i){
 
 const _h = location.hash.slice(1); if (CONTENT[_h]) { go('modules', _h); } else { go('home'); }
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(() => {}); }
+</script>
+<script>
+/* Fast Talk visit counter (CounterAPI, no account): counts page views and demo clicks only.
+   No cookies, no student data, no identifiers are sent. Stats: https://counterapi.com/fast-talk.mahmoudfouadfastenglish-wq.github.io/view/app */
+(function(){try{
+  if(location.hostname.indexOf('github.io')<0||navigator.doNotTrack==='1')return;
+  var ns='fast-talk.mahmoudfouadfastenglish-wq.github.io';
+  function hit(action,k){fetch('https://counterapi.com/api/'+ns+'/'+action+'/'+k+'?trackOnly=true',{mode:'no-cors',credentials:'omit',keepalive:true}).catch(function(){});}
+  window.ftCount=hit;
+  hit('view','app');
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('#btnMic,a[href="#demo"]'):null;
+    if(t)hit('click','demo');
+  },true);
+}catch(e){}})();
 </script>
 </body>
 </html>
