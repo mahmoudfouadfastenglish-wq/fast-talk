@@ -33,6 +33,8 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;padding:
   radial-gradient(700px 420px at 8% 110%,rgba(255,210,31,.10),transparent 55%),
   linear-gradient(160deg,var(--navy) 0%,var(--navy2) 55%,#1A2356 100%);overflow:hidden}
 .hero .wrap{display:grid;grid-template-columns:1.25fr .9fr;gap:44px;align-items:center;position:relative;z-index:2}
+.hero-logo{display:block;width:min(92vw,540px);height:auto;margin:0 0 22px;filter:drop-shadow(0 14px 34px rgba(0,0,0,.45))}
+@media(max-width:900px){.hero-logo{margin:0 auto 20px}}
 .kicker{display:inline-flex;align-items:center;gap:8px;background:rgba(255,210,31,.12);border:1px solid rgba(255,210,31,.4);color:var(--gold);font-weight:700;font-size:14.5px;padding:6px 16px;border-radius:999px}
 .hero h1{font-size:64px;font-weight:900;color:#fff;line-height:1.08;margin:20px 0 14px;letter-spacing:.5px}
 .hero h1 .y{color:var(--gold)}
@@ -166,6 +168,7 @@ section{padding:64px 0}
   <svg class="waves" viewBox="0 0 1440 120" preserveAspectRatio="none" style="height:90px;display:block"><path d="M0,64 C240,110 480,20 720,50 C960,80 1200,30 1440,60 L1440,120 L0,120 Z" fill="#060B24"/></svg>
   <div class="wrap">
     <div>
+      <img class="hero-logo" src="logo.svg" alt="FAST TALK logo — Fast English, Mr. Mahmoud Fouad, Listen Repeat Speak">
       <span class="kicker">اتكلم إنجليزي بثقة… من أول يوم</span>
       <h1>اسمع. ردّد. <span class="y">اتكلم.</span><br><span style="font-size:.62em" dir="ltr">Listen. Repeat. <span class="y">Speak.</span></span></h1>
       <p class="lead">منصة مجانية تسمعك وأنت بتتكلم وتصححلك فورًا: ترديد، محادثة، قراءة بصوت عالي، وكلمات — من طفل صغير لحد أعلى مستوى IELTS.</p>
