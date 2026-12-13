@@ -162,7 +162,7 @@ function pickVoice(){
       let s = 0;
       if(MALE_RE.test(v.name) && !/female/i.test(v.name)) s += 100;
       if(FEMALE_RE.test(v.name)) s -= 100;
-      if(/^en[-_]US/i.test(v.lang)) s += 20;
+      if(/^en[-_]GB/i.test(v.lang)) s += 200;
       if(!v.localService) s += 10;
       if(/natural|neural|premium|enhanced|network|online/i.test(v.name)) s += 5;
       return s;
@@ -179,7 +179,7 @@ function speak(text, rate){
       const r = rate || 0.75;
       const u = new SpeechSynthesisUtterance(text);
       const v = getVoice();
-      if(v){ u.voice = v; u.lang = v.lang; } else { u.lang = 'en-US'; }
+      u.lang = 'en-GB'; if(v){ u.voice = v; }
       u.rate = r;
       u.pitch = (v && MALE_RE.test(v.name) && !/female/i.test(v.name)) ? 1 : 0.85;
       u.volume = 1;
@@ -281,7 +281,7 @@ function listen(timeoutMs){
   return new Promise(res => {
     if(!SR){ LISTEN_ERR = 'unsupported'; res(null); return; }
     try{
-      const r = new SR(); r.lang = 'en-US'; r.interimResults = true; r.continuous = true;
+      const r = new SR(); r.lang = 'en-GB'; r.interimResults = true; r.continuous = true;
       const cap = timeoutMs || 12000;
       let final = '', live = '', done = false, kill = null, hard = null;
       const finish = v => { if(done) return; done = true; clearTimeout(kill); clearTimeout(hard); res(v); };
@@ -308,10 +308,11 @@ function scoreWords(target, said){
   const sw = norm(said).split(' ').filter(Boolean);
   const hits = tw.map(w => sw.includes(w));
   const pct = tw.length ? Math.round(hits.filter(Boolean).length / tw.length * 100) : 0;
-  return { pct, tw, hits };
+  return { pct, tw, hits, hit: hits.filter(Boolean).length };
 }
+function wordMatch(sc){ return 'تطابقت ' + sc.hit + ' من ' + sc.tw.length + ' كلمة (' + sc.pct + '٪ تطابق كلمات)'; }
 function verdict(pct){
-  if(pct >= 80) return '<span class="ok">ممتاز! نطق رائع.</span>';
+  if(pct >= 80) return '<span class="ok">ممتاز! تطابق كلمات عالٍ.</span>';
   if(pct >= 50) return '<span class="mid">قريب! اسمع الجملة تاني ورددها.</span>';
   return '<span class="bad">اسمع تاني وردد وراها كلمة كلمة.</span>';
 }
@@ -457,7 +458,7 @@ async function repeatDo(level, i){
     btn.classList.remove('mic-live');
     if(!said){ res.innerHTML = listenErrMsg(); return; }
     const sc = scoreWords(s, said);
-    res.innerHTML = verdict(sc.pct) + ` <b>(${sc.pct}%)</b><br><span style="font-size:14px;color:var(--soft)">You said: "${said}"</span><br>` +
+    res.innerHTML = verdict(sc.pct) + ` <b>${wordMatch(sc)}</b><br><span style="font-size:14px;color:var(--soft)">You said: "${said}"</span><br>` +
       sc.tw.map((w, j) => `<span class="word-chip ${sc.hits[j] ? 'ok' : 'no'}">${w}</span>`).join('');
     if(sc.pct >= 60){
       markDone(level, 'repeat', i); clearMistake(level, 'repeat', i); streakChip();
@@ -522,7 +523,7 @@ async function vReadDo(level, i){
       if(at !== -1){ el.classList.add('ok'); k = at; okCount++; }
     });
     const pct = Math.round(okCount / twords.length * 100);
-    res.innerHTML = verdict(pct) + ` <b>(${pct}% من الكلمات صح)</b>`;
+    res.innerHTML = verdict(pct) + ` <b>تطابقت ${okCount} من ${twords.length} كلمة (${pct}٪ تطابق كلمات)</b>`;
     if(pct >= 60){ markDone(level, 'read', i); clearMistake(level, 'read', i); streakChip(); } else { addMistake(level, 'read', i); }
   };
 }
@@ -678,7 +679,7 @@ async function vConvDo(level, i){
       const said = await listen(60000); btn.classList.remove('mic-live');
       const sc = scoreWords(t.model, said || '');
       document.getElementById('res').innerHTML = said
-        ? verdict(sc.pct) + ` <b>(${sc.pct}%)</b>`
+        ? verdict(sc.pct) + ` <b>${wordMatch(sc)}</b>`
         : listenErrMsg();
     };
   };
@@ -743,7 +744,7 @@ function vChallenge(){
           const mb = e.currentTarget; mb.classList.add('mic-live');
           const said = await listen(9000); mb.classList.remove('mic-live');
           const sc = scoreWords(s, said || '');
-          document.getElementById('r').innerHTML = verdict(sc.pct) + ` (${sc.pct}%)`;
+          document.getElementById('r').innerHTML = verdict(sc.pct) + ' ' + wordMatch(sc);
           if(sc.pct >= 50) doneTask(); else setTimeout(doneTask, 2000);
         };
       });
@@ -906,7 +907,7 @@ function dictDo(level, i){
     const chips = tw.map((w, j) => { const hit = gw[j] === w; if(hit) ok++; return `<span class="word-chip ${hit ? 'ok' : 'no'}">${w}</span>`; }).join('');
     const pct = Math.round(ok / tw.length * 100);
     const msg = pct >= 90 ? '<span class="ok">إملاء ممتاز!</span>' : pct >= 60 ? '<span class="mid">قريب — بص على الكلمات الحمرا.</span>' : '<span class="bad">اسمع تاني واكتبها كلمة كلمة.</span>';
-    res.innerHTML = `${msg} <b>(${pct}%)</b><div style="margin-top:12px">${chips}</div>`;
+    res.innerHTML = `${msg} <b>تطابقت ${ok} من ${tw.length} كلمة مكتوبة (${pct}٪ تطابق كلمات)</b><div style="margin-top:12px">${chips}</div>`;
     if(pct >= 90){
       markDone(level, 'dict', i); streakChip();
       const nr = document.getElementById('nextRow'); nr.style.display = 'flex';
@@ -973,7 +974,7 @@ function dlgDo(level, i, k){
       btn.classList.remove('mic-live');
       if(!said){ res.innerHTML = listenErrMsg(); return; }
       const sc = scoreWords(turns[k][1], said);
-      res.innerHTML = verdict(sc.pct) + ` <b>(${sc.pct}%)</b><br><span style="font-size:14px;color:var(--soft)">You said: "${said}"</span><div style="margin-top:10px">` +
+      res.innerHTML = verdict(sc.pct) + ` <b>${wordMatch(sc)}</b><br><span style="font-size:14px;color:var(--soft)">You said: "${said}"</span><div style="margin-top:10px">` +
         sc.tw.map((w, j) => `<span class="word-chip ${sc.hits[j] ? 'ok' : 'no'}">${w}</span>`).join('') + `</div>`;
       if(sc.pct >= 50) setTimeout(() => dlgDo(level, i, k + 1), 1400);
     };
@@ -1048,7 +1049,7 @@ function sitQ(){
     btn.classList.remove('mic-live');
     const sc = scoreWords(it[0], said || '');
     SQ.hits.push(sc.pct >= 50);
-    res.innerHTML = `${sc.pct >= 50 ? '<span class="ok">صح!</span>' : '<span class="mid">الصح: ' + it[0] + '</span>'} <b>(${sc.pct}%)</b>`;
+    res.innerHTML = `${sc.pct >= 50 ? '<span class="ok">صح!</span>' : '<span class="mid">الصح: ' + it[0] + '</span>'} <b>${wordMatch(sc)}</b>`;
     setTimeout(() => { SQ.k++; sitQ(); }, 1300);
   };
 }

@@ -20,7 +20,7 @@ body{font-family:'Cairo',sans-serif;background:var(--ink);color:var(--text);line
 h1,h2,h3,.logo b{font-family:'Cairo',sans-serif;font-weight:900}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 nav{position:sticky;top:0;z-index:50;background:rgba(6,11,36,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;padding:12px 20px}
+nav .wrap{display:flex;align-items:center;justify-content:flex-end;padding:12px 20px}
 .logo{display:flex;align-items:center;gap:12px;text-decoration:none}
 .logo .bolt{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:grid;place-items:center;box-shadow:0 4px 18px rgba(255,210,31,.4)}
 .logo .bolt svg{width:26px;height:26px;fill:var(--navy)}
@@ -47,7 +47,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;padding:
 .btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
 .photo-side{position:relative;text-align:center}
 .photo-side .frame{position:relative;display:inline-block}
-.photo-side img{width:290px;height:290px;border-radius:50%;object-fit:cover;border:5px solid var(--gold);box-shadow:0 0 0 14px rgba(255,210,31,.10),0 24px 70px rgba(0,0,0,.55);max-width:80vw}
+.photo-side img{width:260px;height:260px;border-radius:50%;object-fit:cover;border:5px solid var(--gold);box-shadow:0 0 0 14px rgba(255,210,31,.10),0 24px 70px rgba(0,0,0,.55);max-width:80vw}
 .photo-side .badge{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--gold);color:var(--gold);font-weight:700;font-size:14px;padding:7px 18px;border-radius:999px;white-space:nowrap}
 .waves{position:absolute;inset:auto 0 0 0;opacity:.5;width:100%}
 section{padding:64px 0}
@@ -106,12 +106,18 @@ section{padding:64px 0}
 .fe-soc:hover,.fe-soc:focus-visible{border-color:var(--gold);background:var(--navy2)}
 .fe-credit{margin:2px 0 0;color:var(--soft);font-size:13px}
 @media(max-width:900px){
-  .hero .wrap{grid-template-columns:1fr;text-align:center}
+  .hero{padding:34px 0 52px}
+  .hero .wrap{grid-template-columns:1fr;text-align:center;gap:26px}
+  .photo-side{order:-1}
+  .hero-logo{width:min(86vw,330px);margin:0 auto 16px}
+  .kicker{display:none}
+  .hero h1{margin:6px 0 12px}
+  .cta{margin-top:22px}
   .kicker{margin:0 auto}
   .hero p.lead{margin:0 auto}
   .cta{justify-content:center}
   .hero h1{font-size:46px}
-  .photo-side img{width:220px;height:220px}
+  .photo-side img{width:190px;height:190px}
   .levels{grid-template-columns:repeat(2,1fr)}
   .feats{grid-template-columns:1fr}
   .why{grid-template-columns:1fr}
@@ -132,7 +138,7 @@ section{padding:64px 0}
   .hero .wrap{gap:64px}
   .hero h1{font-size:72px}
   .hero p.lead{font-size:21px;max-width:600px}
-  .photo-side img{width:340px;height:340px}
+  .photo-side img{width:270px;height:270px}
   section{padding:76px 0}
   .sec-head h2{font-size:46px}
   .sec-head p{font-size:18px;max-width:760px}
@@ -156,9 +162,8 @@ section{padding:64px 0}
 <body>
 <nav>
   <div class="wrap">
-    <a class="logo" href="#" aria-label="Fast Talk — Fast English, Mr. Mahmoud Fouad"><img src="logo.svg" alt="FAST TALK logo — Fast English, Mr. Mahmoud Fouad" style="height:46px;width:auto;max-width:40vw;display:block"></a>
     <span style="display:flex;gap:8px;align-items:center">
-      <a href="app.html" class="free-pill" style="text-decoration:none;background:linear-gradient(135deg,var(--cobalt),var(--cobalt2));color:#fff">افتح التطبيق</a>
+      <a href="app.html" aria-label="افتح التطبيق — للمستخدمين الحاليين" style="color:var(--soft);font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px;white-space:nowrap;padding:6px 2px">افتح التطبيق</a>
       <span class="free-pill">مجاني 100%</span>
     </span>
   </div>
@@ -171,10 +176,9 @@ section{padding:64px 0}
       <img class="hero-logo" src="logo.svg" alt="FAST TALK logo — Fast English, Mr. Mahmoud Fouad, Listen Repeat Speak">
       <span class="kicker">اتكلم إنجليزي بثقة… من أول يوم</span>
       <h1>اسمع. ردّد. <span class="y">اتكلم.</span><br><span style="font-size:.62em" dir="ltr">Listen. Repeat. <span class="y">Speak.</span></span></h1>
-      <p class="lead">منصة مجانية تسمعك وأنت بتتكلم وتصححلك فورًا: ترديد، محادثة، قراءة بصوت عالي، وكلمات — من طفل صغير لحد أعلى مستوى IELTS.</p>
+      <p class="lead">منصة مجانية تسمعك وأنت بتتكلم وتوريك تطابق الكلمات فورًا — من طفل صغير لحد أعلى مستوى IELTS.</p>
       <div class="cta">
-        <a class="btn btn-gold" href="#demo"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3zm7 9a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.94V22h2v-2.06A9 9 0 0 0 21 11h-2z"/></svg> جرّب الترديد الآن</a>
-        <a class="btn btn-ghost" href="#levels">اختار مستواك</a>
+        <a class="btn btn-gold" href="#demo" style="font-size:21px;padding:18px 40px"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3zm7 9a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.94V22h2v-2.06A9 9 0 0 0 21 11h-2z"/></svg> جرّب الترديد الآن</a>
       </div>
     </div>
     <div class="photo-side">
@@ -186,18 +190,41 @@ section{padding:64px 0}
   </div>
 </header>
 
+<section id="demo" class="demo-sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="tag">STEP 1 · الخطوة ١ — جرّب الترديد</span>
+      <h2>جرّب بنفسك دلوقتي</h2>
+      <p>اضغط «اسمع» وبعدين «ردّد» وقول الجملة — التطبيق هيسمعك ويوريك تطابق الكلمات: كم كلمة تطابقت مع الجملة.</p>
+    </div>
+    <div class="demo">
+      <div class="sent" id="demoSent" dir="ltr">I <b>speak</b> English every day.</div>
+      <div class="hint">اسمع الجملة الأول… وبعدين رددها بنفسك</div>
+      <div class="row">
+        <button class="dbtn dbtn-play" id="btnPlay"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg> اسمع</button>
+        <button class="dbtn dbtn-mic" id="btnMic"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3zm7 9a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.94V22h2v-2.06A9 9 0 0 0 21 11h-2z"/></svg> ردّد</button>
+        <button class="dbtn dbtn-play" id="btnNext" style="background:#26348A"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l10 8-10 8V4zm12 0h2v16h-2V4z"/></svg> جملة تانية</button>
+      </div>
+      <div class="result" id="demoResult"></div>
+      <div class="note">النتيجة دي «تطابق كلمات»: الكلمات اللي سمعها المتصفح مقارنة بالجملة المطلوبة، وليست حكمًا على مخارج الحروف. التجربة بتشتغل على متصفح كروم، والتعرف على الكلام بيحصل عن طريق المتصفح نفسه، وكروم بيبعت الصوت لجوجل عشان يفهم اللي بتقوله.</div>
+    </div>
+  </div>
+</section>
+
+
+
 <section id="levels">
   <div class="wrap">
     <div class="sec-head">
-      <span class="tag">YOUR LEVEL</span>
+      <span class="tag">STEP 2 · الخطوة ٢</span>
       <h2>اختار مستواك وابدأ</h2>
-      <p>مسار كامل لكل عمر وكل هدف — من أول حرف لحد امتحان الآيلتس.</p>
+      <p>بعد ما جرّبت الترديد، اختار مسارك: مسار كامل لكل عمر وكل هدف — من أول حرف لحد امتحان الآيلتس.</p>
     </div>
     <div class="levels">
       <a class="level" href="app.html#kids" style="text-decoration:none;color:inherit;display:block"><div class="lv"><svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 1 5 5c0 1.5-.7 2.8-1.7 3.7L16 21H8l.7-10.3A5 5 0 0 1 12 2z"/></svg></div><h3>الصغار</h3><span class="en">KIDS</span><p>حروف وأصوات وأغاني وكلمات أولى بالصوت والترديد.</p></a>
       <a class="level" href="app.html#school" style="text-decoration:none;color:inherit;display:block"><div class="lv"><svg viewBox="0 0 24 24"><path d="M12 3 1 8l4 1.8V15c0 2.2 3.1 4 7 4s7-1.8 7-4V9.8L21 9v6h2V8L12 3z"/></svg></div><h3>طلاب المدارس</h3><span class="en">SCHOOL</span><p>محادثات وكلمات وجرامر لكل طالب، في أي صف.</p></a>
       <a class="level" href="app.html#everyday" style="text-decoration:none;color:inherit;display:block"><div class="lv"><svg viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4V5a2 2 0 0 1 2-2zm4 6h8v2H8V9zm0 4h5v2H8v-2z"/></svg></div><h3>كلام الحياة</h3><span class="en">EVERYDAY · A1–C1</span><p>مواقف حقيقية: سفر، شغل، سوق، مقابلات — كلام تستخدمه كل يوم.</p></a>
-      <a class="level" href="app.html#ielts" style="text-decoration:none;color:inherit;display:block"><div class="lv"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></div><h3>آيلتس</h3><span class="en">IELTS · UP TO BAND 9</span><p>تدريب Speaking بنفس شكل الامتحان مع تقييم فوري.</p></a>
+      <a class="level" href="app.html#ielts" style="text-decoration:none;color:inherit;display:block"><div class="lv"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></div><h3>آيلتس</h3><span class="en">IELTS · UP TO BAND 9</span><p>تدريب Speaking بنفس شكل الامتحان مع تطابق كلمات فوري.</p></a>
     </div>
   </div>
 </section>
@@ -207,13 +234,13 @@ section{padding:64px 0}
     <div class="sec-head">
       <span class="tag">HOW YOU PRACTISE</span>
       <h2>إزاي هتتكلم؟</h2>
-      <p>سبع طرق تدريب، كلها بالصوت، وكلها بتحاسبك على نطقك.</p>
+      <p>سبع طرق تدريب، كلها بالصوت، وكلها بتوريك تطابق كلماتك مع الجملة المطلوبة.</p>
     </div>
     <div class="feats">
       <div class="feat">
         <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v5a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-5a9 9 0 0 0-9-9z"/></svg></div>
         <h3>استمع وردّد</h3><span class="en">LISTEN &amp; REPEAT</span>
-        <p>اسمع الجملة بصوت واضح، رددها، والتطبيق يسمعك ويعلم على الكلمة اللي محتاجة تتظبط.</p>
+        <p>اسمع الجملة بصوت واضح، رددها، والتطبيق يسمعك ويوريك تطابق الكلمات كلمة كلمة.</p>
       </div>
       <div class="feat">
         <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4V5a2 2 0 0 1 2-2zm4 6h8v2H8V9zm0 4h5v2H8v-2z"/></svg></div>
@@ -263,33 +290,11 @@ section{padding:64px 0}
     </div>
   </div>
 </section>
-<section id="demo" class="demo-sec">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="tag">LIVE DEMO</span>
-      <h2>جرّب بنفسك دلوقتي</h2>
-      <p>اضغط «اسمع» وبعدين «ردّد» وقول الجملة — التطبيق هيسمعك ويقيّم نطقك.</p>
-    </div>
-    <div class="demo">
-      <div class="sent" id="demoSent" dir="ltr">I <b>speak</b> English every day.</div>
-      <div class="hint">اسمع الجملة الأول… وبعدين رددها بنفسك</div>
-      <div class="row">
-        <button class="dbtn dbtn-play" id="btnPlay"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg> اسمع</button>
-        <button class="dbtn dbtn-mic" id="btnMic"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3zm7 9a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.94V22h2v-2.06A9 9 0 0 0 21 11h-2z"/></svg> ردّد</button>
-        <button class="dbtn dbtn-play" id="btnNext" style="background:#26348A"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l10 8-10 8V4zm12 0h2v16h-2V4z"/></svg> جملة تانية</button>
-      </div>
-      <div class="result" id="demoResult"></div>
-      <div class="note">التجربة بتشتغل على متصفح كروم. التعرف على الكلام بيحصل عن طريق المتصفح نفسه، وكروم بيبعت الصوت لجوجل عشان يفهم اللي بتقوله.</div>
-    </div>
-  </div>
-</section>
-
-
 <section id="oman-topics">
   <div class="wrap">
     <div class="sec-head">
-      <span class="tag">OMAN GRADES 5–12</span>
-      <h2>مواضيع منهج عُمان — اتدرّب بصوتك</h2>
+      <span class="tag">SCHOOL TOPICS · GRADES 5–12</span>
+      <h2>موضوعات مدرسية (٥–١٢) — اتدرّب بصوتك</h2>
       <p>٢٩ موضوعًا و٨٧ جملة على موضوعات صفوف ٥–١٢ بمعانيها العربية: اسمع، ردّد، وخد نجومك.</p>
     </div>
     <div class="demo">
@@ -300,12 +305,13 @@ section{padding:64px 0}
       <div class="hint" id="ftCounter"></div>
       <div class="row">
         <button class="dbtn dbtn-play" id="ftListen">اسمع</button>
-        <button class="dbtn dbtn-mic" id="ftSpeak">ردّد وقيّم نطقي</button>
+        <button class="dbtn dbtn-mic" id="ftSpeak">ردّد وشوف تطابق الكلمات</button>
         <button class="dbtn dbtn-play" id="ftRecord" style="background:#26348A">سجّل صوتك</button>
         <button class="dbtn dbtn-play" id="ftNext" style="background:#26348A">جملة تانية</button>
       </div>
       <audio id="ftPlayback" controls style="display:none;margin:14px auto 0;max-width:100%"></audio>
       <div class="result" id="ftResult" aria-live="polite"></div>
+      <div class="note">النتيجة «تطابق كلمات» فقط: كم كلمة سمعها المتصفح مطابقة للجملة، وليست حكمًا على مخارج الحروف.</div>
       <div class="note" id="ftStars"></div>
       <div class="row" style="margin-top:16px">
         <span class="hint" style="align-self:center">تحدي الكلام الحر — دقيقة كاملة:</span>
@@ -367,7 +373,12 @@ const btnNext = document.getElementById('btnNext');
 function render(){ sentEl.innerHTML = sentences[idx].replace(/^\S+/, '<b>$&</b>'); resEl.textContent=''; }
 function speak(){
   const u = new SpeechSynthesisUtterance(sentences[idx]);
-  u.lang = 'en-US'; u.rate = 0.9;
+  u.lang = 'en-GB'; u.rate = 0.9;
+  try{
+    const vs = speechSynthesis.getVoices();
+    const v = vs.find(v => /^en[-_]GB$/i.test(v.lang)) || vs.find(v => /^en([-_].*)?$/i.test(v.lang));
+    if(v) u.voice = v;
+  }catch(e){}
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
 btnPlay.onclick = speak;
@@ -376,7 +387,7 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 if(!SR){ btnMic.disabled = true; resEl.innerHTML = '<span class="mid">متصفحك مش بيدعم التعرف على الصوت — جرّب كروم.</span>'; }
 btnMic.onclick = () => {
   const r = new SR();
-  r.lang = 'en-US'; r.interimResults = false;
+  r.lang = 'en-GB'; r.interimResults = false;
   btnMic.classList.add('mic-live'); resEl.textContent = 'Listening… اتكلم دلوقتي';
   r.onresult = e => {
     const said = e.results[0][0].transcript.toLowerCase().replace(/[^a-z ]/g,'');
@@ -388,7 +399,7 @@ btnMic.onclick = () => {
     if(pct>=80){cls='ok'; msg='ممتاز! ';}
     else if(pct>=50){cls='mid'; msg='قريب! حاول تاني. ';}
     else {cls='bad'; msg='اسمع تاني وردد ورايا. ';}
-    resEl.innerHTML = '<span class="'+cls+'">'+msg+'('+pct+'%) — You said: "'+e.results[0][0].transcript+'"</span>';
+    resEl.innerHTML = '<span class="'+cls+'">'+msg+'تطابقت '+hit+' من '+tw.length+' كلمة ('+pct+'٪ تطابق كلمات) — You said: "'+e.results[0][0].transcript+'"</span>';
   };
   r.onend = () => btnMic.classList.remove('mic-live');
   r.onerror = () => { btnMic.classList.remove('mic-live'); resEl.innerHTML='<span class="mid">ما سمعتش حاجة — اتأكد من المايك وجرّب تاني.</span>'; };
@@ -452,7 +463,7 @@ function ftRender(){
  ft$("ftResult").textContent="";ftProgress();}
 function ftSay(text){if(!("speechSynthesis" in window)){ft$("ftResult").innerHTML='<span class="mid">المتصفح ده لا يدعم النطق الصوتي — جرّب كروم.</span>';return}
  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-GB";u.rate=.88;
- const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith("en"));if(v)u.voice=v;speechSynthesis.speak(u)}
+ const vs=speechSynthesis.getVoices();const v=vs.find(v=>/^en[-_]GB$/i.test(v.lang||""))||vs.find(v=>/^en([-_].*)?$/i.test(v.lang||""));if(v)u.voice=v;speechSynthesis.speak(u)}
 ft$("ftListen").onclick=()=>ftSay(ftCur().items[ftItem][0]);
 ft$("ftNext").onclick=()=>{ftItem=(ftItem+1)%ftCur().items.length;ftRender()};
 function ftNorm(s){return s.toLowerCase().replace(/[^a-z0-9 ]/g,"").split(/\s+/).filter(Boolean)}
@@ -461,11 +472,11 @@ ft$("ftSpeak").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpee
  const r=new SR();r.lang="en-GB";r.interimResults=false;ft$("ftSpeak").disabled=true;
  ft$("ftResult").textContent="بسمعك… اتكلم دلوقتي";
  r.onresult=e=>{const said=e.results[0][0].transcript,target=ftCur().items[ftItem][0];
-  const A=ftNorm(target),B=new Set(ftNorm(said)),s=A.length?Math.round(A.filter(w=>B.has(w)).length/A.length*100):0;
+  const A=ftNorm(target),B=new Set(ftNorm(said)),hit=A.filter(w=>B.has(w)).length,s=A.length?Math.round(hit/A.length*100):0;
   const key=ftLevel+"/"+ftTopic+"/"+ftItem;
   if(s>=70){if(!ftStore.done[key]){ftStore.done[key]=1;ftStore.stars+=s>=90?3:2;ftSave()}
-   ft$("ftResult").innerHTML='<span class="ok">ممتاز! نتيجتك '+s+'٪ — You said: "'+said+'"</span>'}
-  else ft$("ftResult").innerHTML='<span class="bad">نتيجتك '+s+'٪ — اسمع تاني وحاول مرة كمان. أنت قدها!</span>'};
+   ft$("ftResult").innerHTML='<span class="ok">ممتاز! تطابقت '+hit+' من '+A.length+' كلمة ('+s+'٪ تطابق كلمات) — You said: "'+said+'"</span>'}
+  else ft$("ftResult").innerHTML='<span class="bad">تطابقت '+hit+' من '+A.length+' كلمة ('+s+'٪ تطابق كلمات) — اسمع تاني وحاول مرة كمان. أنت قدها!</span>'};
  r.onerror=e=>{const m={"not-allowed":"المايكروفون محظور — اسمح به من إعدادات المتصفح أو استخدم زر التسجيل.","no-speech":"ما سمعتش صوت — قرّب من المايك واتكلم بوضوح."};
   ft$("ftResult").innerHTML='<span class="mid">'+(m[e.error]||"ما سمعتش كويس — قرّب من المايك وحاول تاني.")+'</span>'};
  r.onend=()=>{ft$("ftSpeak").disabled=false};
