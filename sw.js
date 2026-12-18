@@ -6,7 +6,7 @@
 // written to the cache: Cloudflare answers *.html with a 308 to the clean path,
 // and a cached redirect served to a navigation is what breaks the app with
 // ERR_FAILED. Cross-origin requests are left to the browser.
-const CACHE = 'fasttalk-v17-nav-network-first';
+const CACHE = 'fasttalk-v18-nav-network-first';
 const SHELL_KEY = new URL('__shell__', self.registration.scope).href;
 const OFFLINE = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">' +
   '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Fast Talk</title>' +

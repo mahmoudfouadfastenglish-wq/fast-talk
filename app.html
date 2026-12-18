@@ -209,7 +209,12 @@ function speak(text, rate){
 }
 
 /* ================= pre-generated voice audio ================= */
-let AUDIO_IX = null, audioCtx = null, audioBuf = { file: null, buf: null }, audioLoading = {}, curSrc = null;
+let AUDIO_IX = null, audioCtx = null, audioBufs = {}, audioOrder = [], audioLoading = {}, curSrc = null;
+function keepBuf(file, buf){
+  audioBufs[file] = buf;
+  if(audioOrder[audioOrder.length - 1] !== file) audioOrder.push(file);
+  while(audioOrder.length > 6){ const old = audioOrder.shift(); if(old !== file) delete audioBufs[old]; }
+}
 function loadAudioIndex(){
   if(AUDIO_IX) return Promise.resolve(AUDIO_IX);
   return fetch('assets/audio/index.json').then(r => r.ok ? r.json() : null).then(j => { AUDIO_IX = j; return j; }).catch(() => null);
@@ -238,8 +243,8 @@ function playSlice(id, rate){
     if(!ix || !ix.phrases[id]) return false;
     const ent = ix.phrases[id], file = ent[0], start = ent[1], dur = ent[2];
     if(!audioCtx){ try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return false; } }
-    const getBuf = audioBuf.file === file ? Promise.resolve(audioBuf.buf)
-      : (audioLoading[file] = audioLoading[file] || fetch('assets/audio/' + file).then(r => { if(!r.ok) throw 0; return r.arrayBuffer(); }).then(ab => audioCtx.decodeAudioData(ab)).then(b => { audioBuf = { file, buf: b }; return b; }).catch(() => null));
+    const getBuf = audioBufs[file] ? Promise.resolve(audioBufs[file])
+      : (audioLoading[file] = audioLoading[file] || fetch('assets/audio/' + file).then(r => { if(!r.ok) throw 0; return r.arrayBuffer(); }).then(ab => audioCtx.decodeAudioData(ab)).then(b => { keepBuf(file, b); return b; }).catch(() => null));
     return Promise.all([getBuf, resumeCtx()]).then(([buf, running]) => {
       if(!buf || !running) return false;
       stopAudio();
