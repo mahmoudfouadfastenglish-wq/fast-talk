@@ -10,7 +10,8 @@ kids: {
     "Thank you very much.", "See you tomorrow.", "I love my family.", "Water is good for me.",
     "I wash my hands.", "The bird is in the tree.", "Can I have some juice?", "My bag is blue.",
     "I go to bed at eight.", "The baby is sleeping.", "Let us play together.", "I brush my teeth.",
-    "The bus is yellow.", "Where is my toy?", "I help my father.", "Happy birthday to you!"
+    "The bus is yellow.", "Where is my toy?", "I help my father.", "Happy birthday to you!",
+    "May I go to the toilet, please?", "My favourite colour is blue.", "Can you help me, please?", "I am hungry. Is lunch ready?"
   ],
   read: [
     { title: "My Dog", text: "I have a dog. My dog is small. It is brown. It can run and jump. I play with my dog every day. I love my dog." },
@@ -51,7 +52,8 @@ school: {
     "Our headmaster is very kind.", "The school trip was amazing.", "I want to be a doctor one day.", "Learning English is fun.",
     "May I go to the board, please?", "Our class has thirty students.", "I forgot my pencil case at home.", "The bell rings at half past seven.",
     "We must respect our teachers.", "Geography is easier than history.", "I revise my lessons before bed.", "Our team won the match yesterday.",
-    "She always arrives on time.", "The exam results were excellent.", "We learn a lot from group work.", "Can I borrow your dictionary?"
+    "She always arrives on time.", "The exam results were excellent.", "We learn a lot from group work.", "Can I borrow your dictionary?",
+    "Could you explain that again, please?", "May I borrow a pen? I forgot mine.", "Our group finished the project on time.", "I did not do well in the test, but I will try again."
   ],
   read: [
     { title: "A School Day", text: "Ali wakes up at six o'clock. He eats breakfast and walks to school. His first lesson is English. He likes English because he can speak with his friends. After school, Ali does his homework and helps his mother." },
@@ -95,7 +97,12 @@ everyday: {
     "Let me introduce myself.", "I will call you back later.", "How long have you lived here?", "That sounds like a great idea.",
     "Excuse me, is this seat taken?", "I am just looking, thank you.", "Could I have the menu, please?", "Where can I find the pharmacy?",
     "I need to withdraw some money.", "The meeting has been moved to Monday.", "Could you send me the details by email?", "I am afraid I will be a little late.",
-    "What is the best way to get there?", "Do you accept credit cards?", "I would like to make a complaint.", "Could you recommend a good hotel nearby?"
+    "What is the best way to get there?", "Do you accept credit cards?", "I would like to make a complaint.", "Could you recommend a good hotel nearby?",
+    "I would like to check in, please. The booking is in my name.", "Could you take me to the airport, please? I am in a hurry.",
+    "I have a headache and a sore throat.", "Could I have a receipt, please?", "I am calling about the flat I saw online.",
+    "Sorry I am late. The traffic was terrible.", "Shall we meet at half past six?",
+    "Would you mind speaking up a little? I cannot hear you.", "I have lost my passport. What should I do?",
+    "Thank you for your help. I really appreciate it."
   ],
   read: [
     { title: "At the Airport", text: "Last month, I travelled to Dubai. I arrived at the airport two hours early. At the check-in desk, a kind officer took my bags and gave me my boarding pass. The flight was short and comfortable." },
@@ -145,7 +152,12 @@ ielts: {
     "What I mean is that quality matters more than quantity.", "Let me give you an example from my own experience.",
     "That depends largely on how we define success.", "Research suggests that sleep improves memory significantly.",
     "Not everyone agrees with this point of view.", "We should consider the long-term effects of this decision.",
-    "In many respects, the two approaches are quite similar.", "This raises the question of whether change is truly possible."
+    "In many respects, the two approaches are quite similar.", "This raises the question of whether change is truly possible.",
+    "I would like to talk about a person who has had a big influence on me.", "Looking back, I realise how much that experience changed me.",
+    "If I had to choose one, I would probably say the second one.", "It is hard to say for certain, but I would guess that most people agree.",
+    "Another point worth mentioning is the cost of living.", "What strikes me most about it is how simple it is.",
+    "I am not an expert, but as far as I know, the situation is improving.", "Sorry, could you repeat the question, please?",
+    "In the long run, this could have a serious effect on young people.", "Overall, I would say it was a positive experience."
   ],
   read: [
     { title: "The Value of Reading", text: "Reading is one of the most valuable habits a person can develop. Not only does it improve vocabulary and concentration, but it also allows us to experience worlds we could never visit. People who read regularly tend to express themselves more clearly, both in speech and in writing. In my view, schools should encourage reading from an early age, because the habit becomes much harder to build later in life." },
